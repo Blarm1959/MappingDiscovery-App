@@ -2,7 +2,7 @@
   {
     "title": "Environment Agency 1 m LiDAR DTM",
     "url": "https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc",
-    "description": "Bare-earth elevation raster for terrain, hillshade and future relief visualisations. Verify study-area coverage before acquisition.",
+    "description": "Bare-earth elevation terrain model. The 2022 composite hillshade and coloured elevation are available as streamed map overlays.",
     "category": "LiDAR",
     "region": "England",
     "access": "Open Government Licence",
@@ -15,6 +15,28 @@
       "1800–1899",
       "1900–1949",
       "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Environment Agency 1 m LiDAR DSM",
+    "url": "https://environment.data.gov.uk/dataset/9ba4d5ac-d596-445a-9056-dae3ddec0178",
+    "description": "2022 surface model includes buildings and vegetation; compare its hillshade with the bare-earth terrain model. Streamed overlay available.",
+    "category": "LiDAR",
+    "region": "England",
+    "access": "Open Government Licence",
+    "periods": [
+      "2000–present"
+    ]
+  },
+  {
+    "title": "MapTiler aerial and satellite imagery",
+    "url": "https://www.maptiler.com/satellite/",
+    "description": "Modern aerial and satellite mosaic available as a streamed overlay with the existing restricted MapTiler API key. Acquisition dates and resolution vary.",
+    "category": "Aerial imagery",
+    "region": "Great Britain and worldwide",
+    "access": "MapTiler account",
+    "periods": [
       "2000–present"
     ]
   },

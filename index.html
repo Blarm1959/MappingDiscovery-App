@@ -32,14 +32,20 @@
   <section class="map-card" aria-label="Interactive study map">
     <div class="map-toolbar"><div><h2>Landscape map</h2><p>Compare historical map editions with the modern landscape</p></div><div class="map-actions"><button id="fit-study" type="button" class="secondary">Fit study area</button><button id="export-area" type="button" class="secondary">Export GeoJSON</button></div></div>
     <div class="historical-controls" aria-label="Historical map layers">
-      <div class="history-field"><label for="historical-select">Historical map</label><select id="historical-select" disabled><option value="">None – modern map only</option></select></div>
+      <div class="history-field"><label for="historical-select">Historical map</label><select id="historical-select" disabled><option value="">None – no historical map</option></select></div>
       <div class="history-field"><label for="historical-opacity">Historical opacity</label><div class="range-row"><input type="range" id="historical-opacity" min="0" max="100" step="5" value="80" disabled><output id="historical-opacity-output" for="historical-opacity">80%</output></div></div>
       <p id="historical-status" role="status">Checking historical map configuration…</p>
+    </div>
+    <div class="historical-controls landscape-controls" aria-label="Aerial and terrain overlays">
+      <div class="history-field"><label for="landscape-select">Aerial / terrain overlay</label><select id="landscape-select"><option value="">None – use modern map</option></select></div>
+      <div class="history-field"><label for="landscape-opacity">Overlay opacity</label><div class="range-row"><input type="range" id="landscape-opacity" min="0" max="100" step="5" value="100" disabled><output id="landscape-opacity-output" for="landscape-opacity">100%</output></div></div>
+      <p id="landscape-status" role="status">Select aerial imagery or terrain relief to compare with historical maps.</p>
+      <a id="elevation-legend" hidden target="_blank" rel="noopener noreferrer" href="https://environment.data.gov.uk/geoservices/datasets/13787b9a-26a4-4775-8523-806d13af58fc/wms?service=WMS&amp;version=1.3.0&amp;request=GetLegendGraphic&amp;format=image%2Fpng&amp;width=20&amp;height=20&amp;layer=Lidar_Composite_Elevation_DTM_1m">View elevation colour legend</a>
     </div>
     <div id="map" aria-label="Map showing selected study location"></div>
     <div id="map-message" class="map-message" role="status" hidden></div>
     <div class="map-footer"><div class="legend"><i class="legend-circle"></i> Study boundary <i class="legend-centre"></i> Study centre</div><span id="coordinate-output"></span></div>
-    <div class="map-footer layer-row"><label><input id="basemap-toggle" type="checkbox" checked> Modern map</label><label><input id="boundary-toggle" type="checkbox" checked> Study boundary</label><span class="muted">LiDAR and archaeology layers: planned</span></div>
+    <div class="map-footer layer-row"><label><input id="basemap-toggle" type="checkbox" checked> Modern street map</label><label><input id="boundary-toggle" type="checkbox" checked> Study boundary</label><span class="muted">Historical overlays above aerial/terrain · study boundary on top</span></div>
   </section>
   <aside class="catalogue" aria-label="Historical research sources">
     <div class="catalogue-head"><h2>Research sources</h2><p>Explore the evidence available for each period.</p></div>
@@ -51,7 +57,7 @@
     <div id="source-list" class="source-list" aria-live="polite"></div>
   </aside>
 </div>
-<section class="footer-note"><strong>Research status:</strong> Historical sheets are remotely served georeferenced maps, not exact-date reconstructions. Sheet dates and positional accuracy vary; consult the original map. LiDAR and archaeological datasets have not yet been imported. A map feature is not permission to enter, survey or detect on land. Shared locations are loaded from the local LXC catalogue; additional locations added here are saved only in this browser.</section>
+<section class="footer-note"><strong>Research status:</strong> Historical sheets are remotely served georeferenced maps, not exact-date reconstructions. Sheet dates and positional accuracy vary; consult the original map. Aerial imagery and LiDAR hillshade are streamed from their providers; acquisition dates, positional accuracy and coverage vary. Archaeological records are not yet mapped. A map feature is not permission to enter, survey or detect on land. Shared locations are loaded from the local LXC catalogue; additional locations added here are saved only in this browser.</section>
 </main>
 <dialog id="study-dialog">
 <form id="study-form">

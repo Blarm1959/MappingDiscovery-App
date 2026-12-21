@@ -8,3 +8,5 @@
 #catalogue-status{flex-basis:100%;font-size:11px;color:var(--muted);line-height:1.3}
 
 .form-grid input{min-width:0}
+
+#landscape-status{color:var(--muted);font-size:12px;line-height:1.45;flex-basis:100%}#landscape-status[data-error=true]{color:#8a4817}#elevation-legend{font-size:12px;font-weight:650}.landscape-controls{background:#f9fbf9}

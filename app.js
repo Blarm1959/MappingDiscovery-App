@@ -105,7 +105,7 @@ function initialiseMap(){
  basemap.on("tileerror",()=>{tileFailures++;if(tileFailures>=3){el("map-message").hidden=false;el("map-message").textContent="Modern map tiles could not load. Check internet access and the map service. The study boundary is still available.";}});
  basemap.on("load",()=>{if(tileFailures===0)el("map-message").hidden=true;tileFailures=0;});
  basemap.addTo(map);
- boundary=L.circle([current().lat,current().lon],{radius:current().radius*1000,color:"#176645",weight:2.5,fillColor:"#64b485",fillOpacity:0.15,interactive:false}).addTo(map);
+ boundary=L.circle([current().lat,current().lon],{radius:current().radius*1000,color:"#176645",weight:2.5,fillColor:"#64b485",fillOpacity:0.04,interactive:false}).addTo(map);
  marker=L.circleMarker([current().lat,current().lon],{radius:7,color:"#fff",weight:2,fillColor:"#176645",fillOpacity:1}).addTo(map);
  L.control.scale({imperial:false,metric:true,maxWidth:130}).addTo(map);
  window.MappingDiscoveryHistory?.initialise(map,L,document,window.fetch.bind(window));
