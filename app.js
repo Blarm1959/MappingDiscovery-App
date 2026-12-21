@@ -38,7 +38,7 @@ function refreshStudy(fit=false){
 function initialiseMap(){
  if(!window.L){el("map-message").hidden=false;el("map-message").textContent="Map library could not load. Study settings and source catalogue remain available.";return;}
  map=L.map("map",{minZoom:5,maxZoom:19,worldCopyJump:true,zoomControl:true,attributionControl:true}).setView([current().lat,current().lon],12);
- basemap=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Report a map issue</a>'});
+ basemap=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,zIndex:1,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Report a map issue</a>'});
  let tileFailures=0;
  basemap.on("tileerror",()=>{tileFailures++;if(tileFailures>=3){el("map-message").hidden=false;el("map-message").textContent="Modern map tiles could not load. Check internet access and the map service. The study boundary is still available.";}});
  basemap.on("load",()=>{if(tileFailures===0)el("map-message").hidden=true;tileFailures=0;});
@@ -46,6 +46,7 @@ function initialiseMap(){
  boundary=L.circle([current().lat,current().lon],{radius:current().radius*1000,color:"#176645",weight:2.5,fillColor:"#64b485",fillOpacity:0.15,interactive:false}).addTo(map);
  marker=L.circleMarker([current().lat,current().lon],{radius:7,color:"#fff",weight:2,fillColor:"#176645",fillOpacity:1}).addTo(map);
  L.control.scale({imperial:false,metric:true,maxWidth:130}).addTo(map);
+ window.MappingDiscoveryHistory?.initialise(map,L,document,window.fetch.bind(window));
  el("basemap-toggle").addEventListener("change",e=>e.target.checked?basemap.addTo(map):map.removeLayer(basemap));
  el("boundary-toggle").addEventListener("change",e=>e.target.checked?boundary.addTo(map):map.removeLayer(boundary));
  setTimeout(()=>{map.invalidateSize();refreshStudy(true);},25);

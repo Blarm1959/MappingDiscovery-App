@@ -261,7 +261,7 @@
   {
     "title": "National Library of Scotland historic maps",
     "url": "https://maps.nls.uk/geo/explore/",
-    "description": "Georeferenced historical OS maps. Use external viewer until API/imagery terms are confirmed.",
+    "description": "Georeferenced historical OS maps. Selected NLS layers can be displayed through MapTiler when configured; use the NLS viewer for original sheets and further editions.",
     "category": "Historic maps",
     "region": "Great Britain",
     "access": "Public viewer",

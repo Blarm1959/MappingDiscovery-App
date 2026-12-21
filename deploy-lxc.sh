@@ -46,11 +46,11 @@ cleanup(){ rm -rf -- "$TMP"; }
 trap cleanup EXIT
 git clone --quiet --depth 1 --branch "$TAG" --single-branch "$REPO" "$TMP/repo"
 git -C "$TMP/repo" describe --tags --exact-match HEAD | grep -Fxq "$TAG"
-for f in index.html styles.css app.js sources.json vendor/leaflet/leaflet.js vendor/leaflet/leaflet.css vendor/leaflet/LEAFLET-LICENSE.txt; do
+for f in index.html styles.css app.js historical.js sources.json vendor/leaflet/leaflet.js vendor/leaflet/leaflet.css vendor/leaflet/LEAFLET-LICENSE.txt; do
     [[ -s "$TMP/repo/$f" ]] || { echo "Release missing $f" >&2; exit 1; }
 done
 mkdir "$TMP/site"
-cp "$TMP/repo/"{index.html,styles.css,app.js,sources.json} "$TMP/site/"
+cp "$TMP/repo/"{index.html,styles.css,app.js,historical.js,sources.json} "$TMP/site/"
 cp -a "$TMP/repo/vendor" "$TMP/site/"
 # Create the served version marker from the checked-out tag, not the mirrored metadata.
 printf '{"version":"%s"}\n' "${TAG#v}" > "$TMP/site/release.json"
@@ -78,6 +78,14 @@ server {
     location = /api/status {
         default_type application/json;
         return 200 '{"status":"ok","version":"${TAG#v}"}';
+    }
+    # The restricted browser API key is configured separately, never in the Git checkout.
+    location = /api/maptiler-config {
+        alias $CONFIG/maptiler.json;
+        default_type application/json;
+        add_header Cache-Control "no-store" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
     }
     location / { try_files \$uri \$uri/ =404; }
     location ~ /\\. { deny all; }
