@@ -32,7 +32,12 @@
    const Scan=L.Layer.extend({options:{pane:"historicalPane",attribution:credit(s)},onAdd(map){this._map=map;this._img=document.createElement("img");this._img.className="archive-raster";this._img.alt="";this._img.src=s.image;this._img.width=s.width;this._img.height=s.height;this._img.style.opacity=opacity;this._img.onload=()=>this.fire("load");this._img.onerror=()=>this.fire("error");this.getPane().appendChild(this._img);this._update();map.on("zoom viewreset moveend",this._update,this);},onRemove(map){map.off("zoom viewreset moveend",this._update,this);this._img.remove();},setOpacity(v){if(this._img)this._img.style.opacity=v;return this;},_update(){const [a,b,c]=s.corners.map(p=>this._map.latLngToLayerPoint(p));this._img.style.transform=`matrix(${(b.x-a.x)/s.width},${(b.y-a.y)/s.width},${(c.x-a.x)/s.height},${(c.y-a.y)/s.height},${a.x},${a.y})`;}});
    return new Scan();
  }
- function latest(items,year){return items.filter(s=>Number.isFinite(s.year)&&s.year<=year).sort((a,b)=>b.year-a.year||Number(b.kind==="scan")-Number(a.kind==="scan"))[0]||null;}
+ function selectForYear(items,year){
+   const dated=items.filter(s=>Number.isFinite(s.year));
+   const preferScan=(a,b)=>Number(b.kind==="scan")-Number(a.kind==="scan");
+   return dated.filter(s=>s.year<=year).sort((a,b)=>b.year-a.year||preferScan(a,b))[0]
+       ||dated.filter(s=>s.year>year).sort((a,b)=>a.year-b.year||preferScan(a,b))[0]||null;
+ }
  function alignmentUI(map,L,d,add){
    const get=id=>d.getElementById(id),preview=get("align-preview"),status=get("align-status");let points=[],pending=null;
    const reset=()=>{points=[];pending=null;status.textContent="Click a landmark in the scan, then its corresponding place on the main map. Repeat with at least three well-separated landmarks (four or more preferred).";};
@@ -45,5 +50,5 @@
      const s={id:"custom-"+Date.now(),kind:"scan",label:year+" · "+label,year,description:"User-aligned scan; location accuracy is provisional. Check original source and control points.",image:preview.src,source,credit,width:preview.naturalWidth,height:preview.naturalHeight,corners:fitCorners(points,preview.naturalWidth,preview.naturalHeight,L),approximate:false};if(!valid(s))throw Error("Alignment falls outside supported Great Britain bounds.");add(s);status.textContent="Aligned map saved in this browser. Select it from the historical map list.";points=[];pending=null;
    }catch(e){status.textContent=e.message;}};
  }
- const api={valid,covers,fitCorners,layer,latest,alignmentUI};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(global)global.MappingDiscoveryArchive=api;
+ const api={valid,covers,fitCorners,layer,selectForYear,alignmentUI};if(typeof module!=="undefined"&&module.exports)module.exports=api;if(global)global.MappingDiscoveryArchive=api;
 })(typeof window!=="undefined"?window:null);

@@ -31,10 +31,10 @@ if [[ $BIND != 127.0.0.1 ]] && ! ip -o -4 addr show | awk '{split($4,a,"/");prin
 fi
 NEW_NGINX=0
 command -v nginx >/dev/null || NEW_NGINX=1
-if ! command -v git >/dev/null || (( NEW_NGINX )) || ! command -v curl >/dev/null; then
+if ! command -v git >/dev/null || (( NEW_NGINX )) || ! command -v curl >/dev/null || ! command -v python3 >/dev/null; then
     export DEBIAN_FRONTEND=noninteractive
     apt-get update
-    apt-get install -y --no-install-recommends ca-certificates git curl nginx-light
+    apt-get install -y --no-install-recommends ca-certificates git curl nginx-light python3
     apt-get clean
 fi
 # Remove only the default site on a fresh installation in this dedicated LXC.
@@ -46,11 +46,11 @@ cleanup(){ rm -rf -- "$TMP"; }
 trap cleanup EXIT
 git clone --quiet --depth 1 --branch "$TAG" --single-branch "$REPO" "$TMP/repo"
 git -C "$TMP/repo" describe --tags --exact-match HEAD | grep -Fxq "$TAG"
-for f in index.html styles.css app.js historical.js archive.js archive-scans.json sources.json vendor/leaflet/leaflet.js vendor/leaflet/leaflet.css vendor/leaflet/LEAFLET-LICENSE.txt; do
+for f in saved-places-api.py index.html styles.css app.js historical.js deep-time.js archive.js archive-scans.json sources.json vendor/leaflet/leaflet.js vendor/leaflet/leaflet.css vendor/leaflet/LEAFLET-LICENSE.txt; do
     [[ -s "$TMP/repo/$f" ]] || { echo "Release missing $f" >&2; exit 1; }
 done
 mkdir "$TMP/site"
-cp "$TMP/repo/"{index.html,styles.css,app.js,historical.js,archive.js,archive-scans.json,sources.json} "$TMP/site/"
+cp "$TMP/repo/"{index.html,styles.css,app.js,historical.js,deep-time.js,archive.js,archive-scans.json,sources.json} "$TMP/site/"
 cp -a "$TMP/repo/vendor" "$TMP/site/"
 # Create the served version marker from the checked-out tag, not the mirrored metadata.
 printf '{"version":"%s"}\n' "${TAG#v}" > "$TMP/site/release.json"
@@ -64,6 +64,37 @@ fi
 if [[ -e "$BASE/www" && ! -L "$BASE/www" ]]; then
     echo "$BASE/www exists and is not a symbolic link; refusing overwrite." >&2; exit 1
 fi
+# Persistent, small, LAN-only named points. Keep their data outside the web root.
+install -d -m 0750 -o www-data -g www-data "$DATA/saved-places"
+python3 -c 'import ast,sys; ast.parse(open(sys.argv[1],encoding="utf-8").read())' "$TMP/repo/saved-places-api.py"
+install -m 0644 "$TMP/repo/saved-places-api.py" "$BASE/saved-places-api.py"
+cat > "$TMP/places.service" <<UNIT
+[Unit]
+Description=MappingDiscovery saved world points
+After=network.target
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+UMask=0077
+NoNewPrivileges=yes
+ExecStart=/usr/bin/python3 $BASE/saved-places-api.py --data $DATA/saved-places/places.json --houses $DATA/study-locations.json --origin http://$BIND:$PORT
+Restart=on-failure
+RestartSec=2
+[Install]
+WantedBy=multi-user.target
+UNIT
+install -m 0644 "$TMP/places.service" /etc/systemd/system/mappingdiscovery-places.service
+systemctl daemon-reload
+systemctl enable mappingdiscovery-places.service
+systemctl restart mappingdiscovery-places.service
+# Confirm the loopback service is ready before switching the front-end version.
+for attempt in {1..10}; do
+    if curl -fsS --max-time 2 http://127.0.0.1:18183/api/saved-places > /dev/null; then break; fi
+    sleep 1
+done
+curl -fsS --max-time 2 http://127.0.0.1:18183/api/saved-places > /dev/null
+
 CONF=/etc/nginx/conf.d/mappingdiscovery.conf
 [[ ! -f $CONF ]] || cp "$CONF" "$TMP/previous.conf"
 cat > "$TMP/nginx.conf" <<CONF
@@ -96,6 +127,16 @@ server {
         add_header X-Content-Type-Options "nosniff" always;
         add_header Referrer-Policy "strict-origin-when-cross-origin" always;
     }
+    location = /api/saved-places {
+        client_max_body_size 128k;
+        proxy_pass http://127.0.0.1:18183;
+        proxy_set_header Host 127.0.0.1;
+        proxy_set_header Origin \$http_origin;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 10s;
+        add_header Cache-Control "no-store" always;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
     location / { try_files \$uri \$uri/ =404; }
     location ~ /\\. { deny all; }
 }
@@ -113,5 +154,6 @@ systemctl reload nginx
 curl --fail --silent --show-error --max-time 15 "http://$BIND:$PORT/api/status"
 echo
 curl --fail --silent --show-error --max-time 15 "http://$BIND:$PORT/" >/dev/null
+curl --fail --silent --show-error --max-time 15 "http://$BIND:$PORT/api/saved-places" >/dev/null
 printf 'MappingDiscovery %s deployed: http://%s:%s/\n' "$TAG" "$BIND" "$PORT"
 df -h /

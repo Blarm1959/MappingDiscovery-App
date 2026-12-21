@@ -53,7 +53,7 @@
    for(const node of template.content.childNodes)copy(node,safe);
    return maptilerAttribution+(safe.textContent.trim()?" · "+safe.innerHTML:" · satellite/aerial imagery providers");
  }
- function initialise(map,L,document,fetcher){
+ function initialise(map,L,document,fetcher,onPlacesChanged=()=>{}){
    const get=id=>document.getElementById(id);
    let apiKey="",credit=null,creditUsers=new Set();
    const archive=global.MappingDiscoveryArchive;
@@ -75,6 +75,20 @@
        };
        credit.addTo(map);
      }else if(!creditUsers.size&&credit){map.removeControl(credit);credit=null;}
+   }
+   const deepAPI=global.MappingDiscoveryDeepTime;
+   const deep=deepAPI.initialise(L,document,fetcher,(raw,playback=false)=>{get("history-year").value=raw;chooseYear(playback);},(visible,exploring)=>{ 
+     get("map").hidden=!visible;
+     for(const control of document.querySelectorAll(".map-toolbar,.historical-controls,.alignment-panel,.map-footer"))control.hidden=exploring;
+     if(visible)global.requestAnimationFrame(()=>map.invalidateSize({pan:false}));
+   },onPlacesChanged);
+   function requestedDate(){return deepAPI.parse(get("history-year").value);}
+   function requestedYear(){return requestedDate()?.year??null;}
+   function updateMapDate(item){
+     const box=get("map-date-found"),year=requestedYear(),later=!!item&&year!==null&&item.year>year;
+     box.textContent=item?item.label.split(" · ")[0]:"—";
+     box.dataset.later=String(later);
+     box.title=later?"Selected map is later than the requested time ("+requestedDate()?.label+").":"";
    }
    function createController(prefix,items,zIndex){
      const select=get(prefix+"-select"),slider=get(prefix+"-opacity"),output=get(prefix+"-opacity-output"),status=get(prefix+"-status");
@@ -103,7 +117,7 @@
      async function change(){
        const generation=++serial;clear();
        const item=items.find(x=>x.id===select.value);
-       if(historic)get("map-date-found").textContent=item?item.label.split(" · ")[0]:"—";
+       if(historic)updateMapDate(item);
        if(!item){show(historic?"No historical overlay selected.":"No aerial or terrain overlay selected.");return;}
        const isWms=item.kind==="wms";
        if(!isWms&&item.kind!=="scan"&&!keyOK(apiKey)){show("MapTiler is not configured on this server.",true);return;}
@@ -151,14 +165,38 @@
    const historic=createController("historical",Array.from(editions),3),landscape=createController("landscape",landscapeLayers,2);
    function rebuild(){
      const old=historic.select.value;const local=currentStudy?scans.filter(s=>archive.covers(s,currentStudy.lat,currentStudy.lon,L)):[];
-     historic.items.splice(0,historic.items.length,...[...editions,...local].sort((a,b)=>a.year-b.year));
+     const britain=!currentStudy||currentStudy.lat>=49&&currentStudy.lat<=61&&currentStudy.lon>=-9&&currentStudy.lon<=3;
+     historic.items.splice(0,historic.items.length,...[...(britain?editions:[]),...local].sort((a,b)=>a.year-b.year));
      historic.select.replaceChildren();const none=document.createElement("option");none.value="";none.textContent="None – no historical map";historic.select.append(none);
-     const year=Number(get("history-year").value);for(const s of historic.items){const o=document.createElement("option");o.value=s.id;o.textContent=s.label+(year&&s.year>year?" (later)":"");o.disabled=s.kind!=="scan"&&!keyOK(apiKey);historic.select.append(o);}
+     const year=requestedYear();for(const s of historic.items){const o=document.createElement("option");o.value=s.id;o.textContent=s.label+(year&&s.year>year?" (later)":"");o.disabled=s.kind!=="scan"&&!keyOK(apiKey);historic.select.append(o);}
      historic.select.disabled=false;historic.select.value=historic.items.some(s=>s.id===old)?old:"";
    }
-   function chooseYear(){const raw=get("history-year").value;const status=get("year-status");if(!raw){status.textContent="Enter a year to select the latest available map on or before it.";return;}const y=Number(raw);if(!Number.isInteger(y)||y===0){status.textContent="Enter a whole year (negative for BC; no year zero).";return;}rebuild();const item=archive.latest(historic.items.filter(x=>x.kind==="scan"||keyOK(apiKey)),y);historic.select.value=item?.id||"";void historic.change();status.textContent=item?"Requested "+y+" · selected "+item.label+". Later maps remain in the list; dates for map series are conservative end dates.":"No mapped source available on or before this year. Use archaeological, geological and documentary research sources instead.";}
-   get("year-apply").onclick=chooseYear;get("history-year").addEventListener("change",chooseYear);get("history-year").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();chooseYear();}});
-   historic.select.addEventListener("change",()=>{get("year-status").textContent="Manual map selection · select a year again to auto-select.";});
+   function chooseYear(playback=false){
+     const raw=get("history-year").value,info=requestedDate(),year=info?.year??null,status=get("year-status");
+     deep.render(info);
+     if(year===null){
+       rebuild();updateMapDate(historic.items.find(x=>x.id===historic.select.value));
+       status.textContent=raw?"Enter a year (e.g. 496, 8000 BC) or age (e.g. 10000 years ago, 300 Ma, 4.54 billion years ago).":"Enter a year to select the closest map on or before it, or the earliest later map.";return;
+     }
+     rebuild();
+     if(info.label==="Present"){historic.select.value="";void historic.change();status.textContent="Present-day landscape. Historical maps remain available in the dropdown.";return;}
+     const item=archive.selectForYear(historic.items.filter(x=>x.kind==="scan"||keyOK(apiKey)),year);
+     const old=historic.select.value;
+     historic.select.value=item?.id||"";
+     if(old!==historic.select.value||(!playback&&(!item||get("historical-opacity").disabled)))void historic.change();else updateMapDate(item);
+     if(!item){status.textContent="No mapped source available for this study location. Use archaeological, geological and documentary research sources instead.";return;}
+     status.textContent=item.year>year
+       ?"No available map on or before "+info.label+". Showing the earliest available later map: "+item.label+". It does not depict the requested year."
+       :"Requested "+info.label+" · selected "+item.label+". Later maps remain in the list; dates for map series are conservative end dates.";
+   }
+   get("year-apply").onclick=()=>{deep.stop();chooseYear();};get("history-year").addEventListener("change",()=>{deep.stop();chooseYear();});get("history-year").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();deep.stop();chooseYear();}});
+   historic.select.addEventListener("change",()=>{
+     deep.stop();
+     const item=historic.items.find(x=>x.id===historic.select.value),year=requestedYear();
+     get("year-status").textContent=item&&year!==null&&item.year>year
+       ?"Manual selection: this map is later than the requested time ("+requestedDate()?.label+")."
+       :"Manual map selection · select a year again to auto-select.";
+   });
    archive.alignmentUI(map,L,document,s=>{customScans.push(s);try{global.localStorage.setItem("mappingdiscovery.scans.v1",JSON.stringify(customScans));}catch(_){customScans.pop();throw Error("Browser storage unavailable; map not saved.");}scans.push(s);rebuild();});
    const archiveReady=(async()=>{try{const r=await fetcher("archive-scans.json");const rows=await r.json();if(Array.isArray(rows))scans=[...rows.filter(archive.valid),...customScans];rebuild();if(get("history-year").value)chooseYear();}catch(_){rebuild();}})();
    const ready=(async()=>{
@@ -175,7 +213,11 @@
        if(!landscape.select.value)landscape.show("LiDAR layers are available without a MapTiler key. Configure MapTiler for aerial imagery.");
      }
    })();
-   return {ready:Promise.all([ready,archiveReady]),changeEdition:historic.change,changeLandscape:landscape.change,setStudy(s){if(currentStudy&&currentStudy.id===s.id&&currentStudy.lat===s.lat&&currentStudy.lon===s.lon)return;currentStudy={...s};const old=historic.select.value;rebuild();if(get("history-year").value)chooseYear();else if(old!==historic.select.value)void historic.change();}};
+   return {ready:Promise.all([ready,archiveReady]),changeEdition:historic.change,changeLandscape:landscape.change,closeExplorer:deep.closeExplorer,setStudy(s){deep.setStudy(s);if(currentStudy&&currentStudy.id===s.id&&currentStudy.lat===s.lat&&currentStudy.lon===s.lon)return;currentStudy={...s};
+     const britain=s.lat>=49&&s.lat<=61&&s.lon>=-9&&s.lon<=3;
+     for(const item of landscape.items)if(item.kind==="wms"){const option=Array.from(landscape.select.options).find(o=>o.value===item.id);if(option)option.disabled=!britain;}
+     if(!britain&&landscape.items.some(x=>x.id===landscape.select.value&&x.kind==="wms")){landscape.select.value="";void landscape.change();}
+     const old=historic.select.value;rebuild();if(get("history-year").value)chooseYear();else if(old!==historic.select.value)void historic.change();}};
  }
  const api={editions,landscapeLayers,initialise,tileOptions,keyOK};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;

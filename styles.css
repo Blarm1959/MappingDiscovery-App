@@ -14,3 +14,71 @@
 .archive-raster{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none!important;max-height:none!important;pointer-events:none;user-select:none}.year-field input{width:125px}.year-field{max-width:300px!important}#year-status{flex-basis:100%;font-size:12px;color:var(--muted);line-height:1.5}#archive-source{font-size:12px}.alignment-panel{padding:12px 16px;background:#f9fbf9;border-top:1px solid var(--border)}.alignment-panel summary{font-weight:650;color:var(--green);cursor:pointer;font-size:13px}.alignment-panel[open]>*:not(summary){margin-top:10px}.alignment-panel label{font-size:12px;font-weight:650}.alignment-panel input{width:100%;min-width:0}.alignment-panel p{font-size:12px;color:var(--muted);line-height:1.5}.alignment-panel img{display:block;max-width:100%;max-height:550px;cursor:crosshair;border:1px solid var(--border);object-fit:contain}.alignment-panel img[hidden]{display:none}.history-field label{white-space:normal}
 
 .map-date-field output{border:1px solid var(--border);border-radius:7px;background:white;padding:9px 12px;min-height:38px;min-width:100px;white-space:nowrap}.historical-controls .history-field.year-field{flex:0 1 auto}.historical-controls .history-field:has(#historical-select){flex:1 1 255px;max-width:none}.history-field:has(#historical-select) select{width:100%}
+
+#map-date-found[data-later="true"]{background:#b91c1c;color:#fff;border-color:#991b1b;font-weight:750}
+
+.year-field input{width:200px;min-width:0}.year-field{max-width:340px!important}
+.deep-time-panel{padding:13px 16px;background:#f1f6f1;border-top:1px solid var(--border)}
+.deep-time-panel summary{font-weight:700;color:var(--green);cursor:pointer;font-size:14px}
+.deep-time-panel[open]>*:not(summary){margin-top:10px}
+.deep-time-panel h3{font-size:17px;margin-bottom:4px;color:var(--green)}
+.deep-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.deep-controls label,.deep-time-panel p,.deep-links{font-size:12px;line-height:1.5}
+.deep-evidence{font-weight:700;color:#496552}
+.deep-note{color:var(--muted)}
+.deep-links{display:flex;gap:6px 18px;flex-wrap:wrap}
+.deep-links a{color:var(--green);font-weight:650}
+#tectonic-map{height:clamp(230px,40vw,420px);background:#dce9ed;border:1px solid var(--border);border-radius:7px;z-index:0}
+#tectonic-map[hidden]{display:none}
+#tectonic-status{color:#42594a}
+@media(max-width:760px){.year-field{max-width:none!important;width:100%}.year-field input{width:100%;flex:1}.year-field .range-row{width:100%}}
+
+.deep-clock-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.deep-clock-bar label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:4px}
+#deep-clock{display:block;font-size:clamp(19px,3vw,25px);font-weight:750;color:var(--green);font-variant-numeric:tabular-nums}
+#deep-position{display:block;width:100%;accent-color:var(--green)}
+.deep-clock-meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}
+.deep-speed select{min-width:75px}
+#deep-rate{margin-top:5px}
+
+#map[hidden],#tectonic-map[hidden]{display:none!important}
+#tectonic-map{height:auto;background:#132c37;padding:9px;border-radius:9px}
+#globe-canvas{display:block;width:100%;height:clamp(280px,44vw,480px);touch-action:none;cursor:grab;outline-offset:-3px}
+#globe-canvas:active{cursor:grabbing}
+.globe-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;color:#e1edee;font-size:12px}
+.globe-controls input{accent-color:#a8d5bd;width:100px}
+#globe-caption{color:#d5e5e7;text-align:center;margin-top:8px}
+#deep-view{max-width:100%}
+
+.map-toolbar[hidden],.historical-controls[hidden],.alignment-panel[hidden],.map-footer[hidden],.deep-controls button[hidden],#earth-explorer[hidden],#explore-form[hidden],#explore-map-wrap[hidden]{display:none!important}
+#earth-explorer{background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px}
+#explore-map{height:clamp(260px,42vh,440px);margin-top:8px;border:1px solid var(--border);border-radius:6px;background:#dce9e4;z-index:0}
+#explore-map-wrap{margin-top:12px}
+.explore-form{display:flex;align-items:flex-end;flex-wrap:wrap;gap:9px;margin-top:10px}
+.explore-form>div{flex:1 1 115px;min-width:0}
+.explore-form label{display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted)}
+.explore-form input{width:100%;min-width:0}
+#explore-error,#deep-jump-error{color:#9b2828;flex-basis:100%}
+#deep-jump{max-width:180px}
+
+#saved-places-status{flex-basis:100%;font-size:11px;color:var(--muted);line-height:1.3}
+.saved-world-controls select{max-width:220px}
+#explore-save-row[hidden]{display:none!important}
+#explore-save-status{font-size:12px;color:var(--muted);flex-basis:100%}
+#explore-save-row{margin-top:10px}
+#saved-point-name{max-width:230px}
+
+#place-manager{max-width:min(660px,calc(100% - 24px))}
+.place-manager-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#place-manager-list{max-height:55vh;overflow:auto;margin:12px 0}
+.place-manager-row{display:flex;align-items:center;gap:13px;border-bottom:1px solid var(--border);padding:11px 2px}
+.place-manager-row>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.place-manager-row small{display:block;color:var(--muted);font-size:11px}
+.place-manager-row label{white-space:nowrap}
+.place-manager-row input,#save-permanent{accent-color:var(--green)}
+.delete-place{color:#a02b2b}
+#place-manager-status{margin-top:10px}
+
+.place-delete-options{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+.place-delete-options label{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:650}
+#include-permanent{accent-color:#a23232}
