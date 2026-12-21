@@ -203,14 +203,14 @@
  function initialise(L,document,fetcher,applyDate,onLocalVisibility=()=>{},onPlacesChanged=()=>{}){
    const get=id=>document.getElementById(id),panel=get("deep-time-panel"),world=get("tectonic-map");
    let study=null,current=null,sequence=[],index=-1,playing=false,timer=null,serial=0,request=null,modelLoaded=false,failed=false,localVisible=true;
-   let explorePoint=null,picking=false,savedHouseDate=null,exploreMap=null,exploreMarker=null,lastExplorerVisible=false;
+   let explorePoint=null,savedHouseDate=null,exploreMap=null,exploreMarker=null,lastExplorerVisible=false,centreExplorer=false;
    const exploreArea=get("earth-explorer"),exploreMapWrap=get("explore-map-wrap"),exploreForm=get("explore-form");
    const saveRow=get("explore-save-row"),saveButton=get("explore-save");
    let savedAvailable=false,saving=false;
    function updateSaved(data,selectId=null){
      if(![2,3].includes(data?.schemaVersion)||!Array.isArray(data.places))throw Error("Invalid places response.");
      savedAvailable=true;onPlacesChanged(data,selectId);
-     saveButton.disabled=saving||!explorePoint;
+     saveButton.disabled=saving||!savedAvailable||!explorePoint||!!explorePoint.studyId;
    }
    async function readSaved(){
      try{
@@ -220,7 +220,7 @@
      }catch(_){savedAvailable=false;saveButton.disabled=true;}
    }
    async function saveCurrent(){
-     if(saving||!explorePoint||picking)return;
+     if(saving||!explorePoint||explorePoint.studyId)return;
      if(!savedAvailable){get("explore-save-status").textContent="Shared places unavailable. Check the LXC service.";return;}
      const name=get("saved-point-name").value.trim(),point=explorePoint,status=get("explore-save-status");
      if(!name||name.length>80){status.textContent="Enter a name for this place.";return;}
@@ -234,7 +234,7 @@
        if(explorePoint===point){closeExplorer();updateSaved(data,saved.id);applyDate("present");}
        else updateSaved(data);
      }catch(error){status.textContent=error.message||"Unable to save place."; }
-     finally{saving=false;saveButton.disabled=!explorePoint;}
+     finally{saving=false;saveButton.disabled=!savedAvailable||!explorePoint||!!explorePoint.studyId;}
    }
    saveButton.onclick=()=>void saveCurrent();
    get("explore-open-top").onclick=openExplorer;
@@ -244,46 +244,65 @@
      const lat=Number(rawLat),lon=Number(rawLon);
      return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180?{lat,lon}:null;
    };
-   function showPointOnMap(pt,zoom=false){
+   function showPointOnMap(pt,centre=false){
      if(!exploreMap||!pt)return;
-     const location=[clamp(pt.lat,-85.0511,85.0511),pt.lon];
-     if(exploreMarker)exploreMarker.setLatLng(location);else exploreMarker=L.circleMarker(location,{radius:7,color:"#fff",weight:2,fillColor:"#a95020",fillOpacity:1}).addTo(exploreMap);
-     if(zoom)exploreMap.setView(location,Math.max(exploreMap.getZoom(),3),{animate:false});
+     // The web map is Mercator; the original latitude is retained even at the poles.
+     const lon=centre?pt.lon:pt.lon+360*Math.round((exploreMap.getCenter().lng-pt.lon)/360);
+     const location=[clamp(pt.lat,-85.0511,85.0511),lon];
+     if(exploreMarker)exploreMarker.setLatLng(location);
+     else exploreMarker=L.marker(location,{interactive:false,keyboard:false,
+       icon:L.icon({iconUrl:"vendor/leaflet/images/marker-icon.png",iconRetinaUrl:"vendor/leaflet/images/marker-icon-2x.png",iconSize:[25,41],iconAnchor:[12,41],shadowUrl:"vendor/leaflet/images/marker-shadow.png",shadowSize:[41,41]})}).addTo(exploreMap);
+     if(centre)exploreMap.setView(location,Math.max(exploreMap.getZoom(),2),{animate:false});
+     exploreMarker.getElement()?.setAttribute("alt",pt.name||"Selected point");
    }
    function ensureExplorer(){
      if(!exploreMap){
        exploreMap=L.map(get("explore-map"),{worldCopyJump:true,minZoom:1,maxZoom:19}).setView([20,0],2);
        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(exploreMap);
        exploreMap.on("click",e=>{
-         if(!picking)return;
-         const p=e.latlng.wrap();get("explore-lat").value=p.lat.toFixed(5);get("explore-lon").value=p.lng.toFixed(5);
-         showPointOnMap({lat:p.lat,lon:p.lng});get("explore-error").textContent="";
+         if(!explorePoint||exploreMapWrap.hidden)return;
+         const p=e.latlng.wrap();
+         activatePoint({lat:Number(p.lat.toFixed(5)),lon:Number(p.lng.toFixed(5)),name:""},false);
        });
      }
-     global.requestAnimationFrame(()=>{if(!exploreMapWrap.hidden){exploreMap.invalidateSize({pan:false});showPointOnMap(picking?readPoint():explorePoint);}});
+     global.requestAnimationFrame(()=>{
+       if(!exploreMapWrap.hidden&&explorePoint){
+         exploreMap.invalidateSize({pan:false});
+         showPointOnMap(explorePoint,centreExplorer);
+         centreExplorer=false;
+       }
+     });
    }
    function setDate(raw,playback=false){
-     if(explorePoint&&!picking){
-       const info=parse(raw);
-       render(info);
-     }else if(!picking)applyDate(raw,playback);
+     if(explorePoint)render(parse(raw));
+     else applyDate(raw,playback);
+   }
+   function studyPoint(s){
+     return {lat:s.lat,lon:s.lon,name:s.name,kind:s.kind,studyId:s.id};
+   }
+   function activatePoint(point,centre=true){
+     stop();
+     if(!explorePoint)savedHouseDate=current;
+     const named=point.name||point.lat.toFixed(3)+", "+point.lon.toFixed(3);
+     explorePoint={...point,name:named};
+     get("explore-lat").value=String(point.lat);get("explore-lon").value=String(point.lon);
+     get("explore-name").value=point.name||"";
+     get("explore-error").textContent="";
+     get("save-permanent").checked=false;
+     get("saved-point-name").value=point.name||"";
+     get("explore-save-status").textContent="";
+     centreExplorer=centre;panel.open=true;viewControl.value="auto";failed=false;
+     clearWorld();setDate("present");syncView();
    }
    function openExplorer(){
-     pause();clearWorld();
-     if(!explorePoint&&!picking)savedHouseDate=current;
-     picking=true;panel.open=true;
-     const start=explorePoint;
-     get("explore-lat").value=start?String(start.lat):"";get("explore-lon").value=start?String(start.lon):"";
-     get("explore-name").value=start?.name||"";get("explore-error").textContent="";
-     if(exploreMarker&&!start){exploreMarker.remove();exploreMarker=null;}
-     syncView();
+     if(study)activatePoint(studyPoint(study));
    }
    function closeExplorer(){
-     if(!explorePoint&&!picking)return;stop();const old=savedHouseDate;picking=false;explorePoint=null;savedHouseDate=null;
+     if(!explorePoint)return;
+     stop();const old=savedHouseDate;explorePoint=null;savedHouseDate=null;centreExplorer=false;
      viewControl.value="auto";clearWorld();render(old);syncView();
    }
    function pickDate(){
-     if(picking)return;
      const raw=get("deep-jump").value,info=parse(raw);
      if(!info){get("deep-jump-error").textContent="Enter a calendar year, BC date, or geological age.";return;}
      stop();setDate(raw);get("deep-jump-error").textContent="";
@@ -292,29 +311,31 @@
    get("deep-jump").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();pickDate();}});
    get("explore-open").onclick=openExplorer;
    get("explore-close").onclick=closeExplorer;
-   for(const id of ["explore-lat","explore-lon"])get(id).addEventListener("change",()=>{const p=readPoint();if(p)showPointOnMap(p,true);});
    exploreForm.addEventListener("submit",e=>{
      e.preventDefault();const point=readPoint();
      if(!point){get("explore-error").textContent="Choose a point on the map or enter valid coordinates (latitude −90 to 90, longitude −180 to 180).";return;}
-     const name=get("explore-name").value.trim().slice(0,80)||point.lat.toFixed(3)+", "+point.lon.toFixed(3);
-     picking=false;explorePoint={...point,name};get("save-permanent").checked=false;get("saved-point-name").value=name;get("explore-save-status").textContent="";viewControl.value="auto";failed=false;clearWorld();setDate("present");syncView();showPointOnMap(point,true);
+     const name=get("explore-name").value.trim().slice(0,80);
+     // A selected residence must keep whole-degree privacy even when the form is submitted.
+     if(study&&point.lat===study.lat&&point.lon===study.lon&&(!name||name===study.name)){
+       activatePoint(studyPoint(study));return;
+     }
+     activatePoint({...point,name});
    });
    const globe=createGlobe(get("globe-canvas"),document),viewControl=get("deep-view"),thresholdControl=get("globe-transition");
    function syncView(){
-     const choice=viewControl.value,exploring=picking||!!explorePoint;
-     const show=panel.open&&!picking&&(choice==="globe"||(choice==="auto"&&!!current&&current.age>Number(thresholdControl.value)));
+     const choice=viewControl.value,exploring=!!explorePoint;
+     const show=panel.open&&(choice==="globe"||(choice==="auto"&&!!current&&current.age>Number(thresholdControl.value)));
      const wasHidden=world.hidden;world.hidden=!show;
      const explorerVisible=panel.open&&exploring;
      exploreArea.hidden=!explorerVisible;exploreMapWrap.hidden=!explorerVisible||show;
-     exploreForm.hidden=!picking;
+     exploreForm.hidden=!explorerVisible||show;
      get("explore-close").hidden=!explorerVisible;
-     get("explore-heading").textContent=picking?"Choose a present-day point anywhere on Earth":explorePoint?"Exploring "+explorePoint.name:"";
-     get("explore-open").textContent=explorerVisible?"Choose another point":"Explore Earth";
-     saveRow.hidden=!explorerVisible||picking||!explorePoint;
-     saveButton.disabled=saving||!explorePoint;
+     get("explore-heading").textContent=explorePoint?"Exploring "+explorePoint.name:"";
+     get("explore-open").textContent=explorerVisible?"Use selected place":"Explore Earth";
+     saveRow.hidden=!explorerVisible||!explorePoint||!!explorePoint.studyId;
+     saveButton.disabled=saving||!savedAvailable||!explorePoint||!!explorePoint.studyId;
      
-     get("explore-map-note").textContent=picking?"Click or tap the modern map, or enter latitude and longitude.":"Modern reference map at the selected point. No ancient local terrain reconstruction is implied.";
-     for(const id of ["deep-start","deep-present","deep-back","deep-forward","deep-play","deep-reverse","deep-position","deep-jump-go","deep-load"])if(picking)get(id).disabled=true;
+     get("explore-map-note").textContent="Choose another saved place from Places above, or click or tap anywhere on the map. The pin marks its present-day position.";
      const visible=!show&&!explorerVisible;
      if(visible!==localVisible||explorerVisible!==lastExplorerVisible){localVisible=visible;lastExplorerVisible=explorerVisible;onLocalVisibility(visible,explorerVisible);}
      if(explorerVisible&&!show)ensureExplorer();
@@ -323,7 +344,7 @@
    }
    viewControl.addEventListener("change",syncView);
    thresholdControl.addEventListener("change",syncView);
-   panel.addEventListener("toggle",()=>{if(!panel.open&&(picking||explorePoint)){closeExplorer();panel.open=false;syncView();}else syncView();});
+   panel.addEventListener("toggle",()=>{if(!panel.open&&explorePoint){closeExplorer();panel.open=false;syncView();}else syncView();});
    get("globe-reset").onclick=()=>globe.reset();
    get("globe-zoom").addEventListener("input",()=>globe.setZoom(Number(get("globe-zoom").value)));
    let position=DURATION,direction=1,speed=1,lastTime=0,lastCommit=-Infinity,lastModel=-Infinity,committing=false,lastRenderedAge=null;
@@ -375,7 +396,7 @@
      if(!committing&&!playing){position=info?timeAtAge(info.age):DURATION;showClock();}
      if(!info){get("deep-clock").textContent="Choose a date";}
      if(!info){
-       for(const id of ["deep-start","deep-present","deep-play","deep-reverse","deep-position","deep-jump-go"])get(id).disabled=picking;
+       for(const id of ["deep-start","deep-present","deep-play","deep-reverse","deep-position","deep-jump-go"])get(id).disabled=false;
        get("deep-current").textContent="Choose a year or start at Earth's formation";
        get("deep-summary").textContent="";get("deep-evidence").textContent="";
        get("deep-load").disabled=true;get("deep-forward").disabled=true;get("deep-back").disabled=false;addLinks([links.film]);syncView();return;
@@ -392,10 +413,10 @@
      get("deep-summary").textContent=message;
      get("deep-evidence").textContent=info.age>1.8e9?"Evidence: broad Earth history":info.age>=2.58e6&&canModel()?"Evidence: global tectonic model · approximate":info.age>=11700?"Evidence: glacial / geological research":"Evidence: local research and available historical maps";
      addLinks(info.age>1.8e9?[links.earth,links.chart,links.film]:info.age>=2.58e6&&canModel()?[links.plates,links.film,links.bgs,links.chart]:[links.humanOrigins,links.earlyBritain,links.modernBritain,links.farming,links.iceChrono,links.ice,links.iceMap,links.bgs,links.archaeology]);
-     get("deep-load").disabled=!canModel()||picking;
-     for(const id of ["deep-start","deep-present","deep-play","deep-reverse","deep-position","deep-jump-go"])get(id).disabled=picking;
-     get("deep-forward").disabled=picking||info.age===0;
-     get("deep-back").disabled=picking||info.age>=MAX_AGE;
+     get("deep-load").disabled=!canModel();
+     for(const id of ["deep-start","deep-present","deep-play","deep-reverse","deep-position","deep-jump-go"])get(id).disabled=false;
+     get("deep-forward").disabled=info.age===0;
+     get("deep-back").disabled=info.age>=MAX_AGE;
      if(info.age>=10000&&!playing)panel.open=true;syncView();
    }
    async function getJson(url,signal){
@@ -406,7 +427,7 @@
    async function loadWorld(){
      if(!canModel())return;
      clearWorld();const generation=serial,controller=new AbortController();request=controller;
-     const age=current.age/1e6,localStudy=explorePoint||study,arbitrary=!!explorePoint||study?.kind==="place",status=get("tectonic-status");
+     const age=current.age/1e6,localStudy=explorePoint||study,arbitrary=explorePoint?(!explorePoint.studyId||explorePoint.kind==="place"):study?.kind==="place",status=get("tectonic-status");
      const timeout=setTimeout(()=>controller.abort(),20000);
      status.textContent="Loading scientific reconstruction from GPlates…";
      try{
@@ -489,10 +510,17 @@
      if(Number.isFinite(next)&&next>0)speed=next;
      showClock();
    });
-   get("deep-load").onclick=()=>{if(picking)return;pause();if(canModel()){if(viewControl.value==="local"||current.age<=Number(thresholdControl.value))viewControl.value="globe";panel.open=true;syncView();void loadWorld();}};
+   get("deep-load").onclick=()=>{pause();if(canModel()){if(viewControl.value==="local"||current.age<=Number(thresholdControl.value))viewControl.value="globe";panel.open=true;syncView();void loadWorld();}};
    get("deep-auto").onchange=()=>{failed=false;if(!get("deep-auto").checked)clearWorld();};
    showClock();void readSaved();
-   return {render(info){if(!explorePoint&&!picking)render(info);},stop,closeExplorer,setStudy(s){if(study&&(study.lat!==s.lat||study.lon!==s.lon)){if(explorePoint||picking)closeExplorer();stop();clearWorld();}study=s;}};
+   return {render(info){if(explorePoint)savedHouseDate=info;else render(info);},stop,closeExplorer,setStudy(s){
+     const changed=study&&(study.id!==s.id||study.lat!==s.lat||study.lon!==s.lon);
+     study=s;
+     if(changed){
+       if(explorePoint)activatePoint(studyPoint(s));
+       else{stop();clearWorld();}
+     }
+   }};
  }
  const api={parse,dateFromAge,period,pointFrom,stages,BANDS,DURATION,timeAtAge,ageAtTime,rateAtAge,advance,clockAge,unit,frame,projection,visibleSegment,extractLines,initialise};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;

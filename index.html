@@ -56,16 +56,16 @@
       <summary>Deep time · Earth's formation to the present</summary>
       <div class="deep-controls">
         <button id="explore-open" type="button" class="secondary">Explore Earth</button>
-        <button id="explore-close" type="button" class="secondary" hidden>Return to house</button>
+        <button id="explore-close" type="button" class="secondary" hidden>Return to local map</button>
       </div>
       <section id="earth-explorer" hidden aria-label="Independent world exploration">
         <h3 id="explore-heading"></h3>
-        <p class="deep-note">The selected house and its historical overlays are unchanged. The plate model receives a rounded location, not your exact selected coordinates.</p>
+        <p class="deep-note">Click or tap the map to explore a different point without changing your saved places. The scientific plate model receives rounded coordinates.</p>
         <form id="explore-form" hidden class="explore-form">
           <div><label for="explore-name">Place name (optional)</label><input id="explore-name" type="text" maxlength="80" placeholder="e.g. New Zealand"></div>
           <div><label for="explore-lat">Latitude</label><input id="explore-lat" type="number" step="any" min="-90" max="90"></div>
           <div><label for="explore-lon">Longitude</label><input id="explore-lon" type="number" step="any" min="-180" max="180"></div>
-          <button class="primary" type="submit">Use selected point</button>
+          <button class="primary" type="submit">Use coordinates</button>
           <p id="explore-error" role="status"></p>
         </form>
         <div id="explore-save-row" class="deep-controls" hidden>

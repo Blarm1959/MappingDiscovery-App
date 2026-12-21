@@ -88,12 +88,18 @@ install -m 0644 "$TMP/places.service" /etc/systemd/system/mappingdiscovery-place
 systemctl daemon-reload
 systemctl enable mappingdiscovery-places.service
 systemctl restart mappingdiscovery-places.service
-# Confirm the loopback service is ready before switching the front-end version.
-for attempt in {1..10}; do
-    if curl -fsS --max-time 2 http://127.0.0.1:18183/api/saved-places > /dev/null; then break; fi
+# systemctl restart returns before a Type=simple process binds its socket.
+catalogue_ready=0
+for attempt in {1..20}; do
+    if curl -fsS --max-time 2 http://127.0.0.1:18183/api/saved-places >/dev/null 2>&1; then
+        catalogue_ready=1; break
+    fi
     sleep 1
 done
-curl -fsS --max-time 2 http://127.0.0.1:18183/api/saved-places > /dev/null
+if (( ! catalogue_ready )); then
+    echo "Saved places service did not become ready. Inspect: journalctl -u mappingdiscovery-places -n 30 --no-pager" >&2
+    exit 1
+fi
 
 CONF=/etc/nginx/conf.d/mappingdiscovery.conf
 [[ ! -f $CONF ]] || cp "$CONF" "$TMP/previous.conf"
@@ -151,9 +157,23 @@ mv -Tf "$TMP/www" "$BASE/www"
 printf '%s\n' "$BIND" > "$CONFIG/bind-address"
 systemctl enable --now nginx
 systemctl reload nginx
-curl --fail --silent --show-error --max-time 15 "http://$BIND:$PORT/api/status"
-echo
-curl --fail --silent --show-error --max-time 15 "http://$BIND:$PORT/" >/dev/null
-curl --fail --silent --show-error --max-time 15 "http://$BIND:$PORT/api/saved-places" >/dev/null
+# Nginx reload is asynchronous: old workers can still briefly serve the old
+# release and lack the new API route. Only accept the requested version.
+expected=$(printf '{"status":"ok","version":"%s"}' "${TAG#v}")
+ready=0
+for attempt in {1..20}; do
+    status=$(curl -fsS --max-time 2 "http://$BIND:$PORT/api/status" 2>/dev/null) || status=""
+    if [[ "$status" == "$expected" ]] &&
+        curl -fsS --max-time 3 "http://$BIND:$PORT/" >/dev/null 2>&1 &&
+        curl -fsS --max-time 3 "http://$BIND:$PORT/api/saved-places" >/dev/null 2>&1; then
+        ready=1; break
+    fi
+    sleep 1
+done
+if (( ! ready )); then
+    echo "Deployment verification did not reach $TAG with a working saved-places route. Check Nginx and mappingdiscovery-places.service." >&2
+    exit 1
+fi
+printf '%s\n' "$status"
 printf 'MappingDiscovery %s deployed: http://%s:%s/\n' "$TAG" "$BIND" "$PORT"
 df -h /

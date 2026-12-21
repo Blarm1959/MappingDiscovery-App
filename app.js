@@ -244,7 +244,7 @@ function exportArea(){
 }
 function fillCentre(){const p=map?map.getCenter():{lat:current().lat,lng:current().lon};el("latitude").value=p.lat.toFixed(6);el("longitude").value=p.lng.toFixed(6);}
 el("study-select").addEventListener("change",e=>{
- historyController?.closeExplorer();selectedId=e.target.value;refreshStudy(true);
+ selectedId=e.target.value;refreshStudy(true);
  if(unifiedMode){el("history-year").value="present";el("year-apply").click();window.requestAnimationFrame(()=>{if(map&&!el("map").hidden){map.invalidateSize({pan:false});refreshStudy(true);}});}
 });
 el("radius").addEventListener("input",e=>{current().radius=Number(e.target.value);refreshStudy(false);});
