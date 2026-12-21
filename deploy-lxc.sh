@@ -87,6 +87,15 @@ server {
         add_header X-Content-Type-Options "nosniff" always;
         add_header Referrer-Policy "strict-origin-when-cross-origin" always;
     }
+    # Private shared locations are loaded from persistent local data, not the release.
+    location = /api/study-locations {
+        alias $DATA/study-locations.json;
+        default_type application/json;
+        limit_except GET { deny all; }
+        add_header Cache-Control "no-store" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    }
     location / { try_files \$uri \$uri/ =404; }
     location ~ /\\. { deny all; }
 }

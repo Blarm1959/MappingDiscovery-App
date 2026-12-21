@@ -20,8 +20,8 @@
 <section class="study-toolbar" aria-label="Study area settings">
   <div class="toolbar-title"><div class="eyebrow">Study area</div><h1 id="study-title">Corbridge</h1><p id="centre-description">Market Cross, Northumberland</p></div>
   <div class="controls">
-    <label for="study-select">Location</label><select id="study-select"></select>
-    <button type="button" class="secondary" id="add-study">+ Add location</button>
+    <label for="study-select">House</label><select id="study-select"></select>
+    <button type="button" class="secondary" id="add-study">+ Add house</button><span id="catalogue-status" role="status">Loading shared locations…</span>
   </div>
   <div class="controls radius-controls">
     <label for="radius">Radius (km)</label><div class="range-row"><input type="range" id="radius" min="1" max="20" step="0.5" value="5"><output id="radius-output" for="radius">5 km</output></div>
@@ -51,18 +51,20 @@
     <div id="source-list" class="source-list" aria-live="polite"></div>
   </aside>
 </div>
-<section class="footer-note"><strong>Research status:</strong> Historical sheets are remotely served georeferenced maps, not exact-date reconstructions. Sheet dates and positional accuracy vary; consult the original map. LiDAR and archaeological datasets have not yet been imported. A map feature is not permission to enter, survey or detect on land. Study locations added on this device are saved in this browser only.</section>
+<section class="footer-note"><strong>Research status:</strong> Historical sheets are remotely served georeferenced maps, not exact-date reconstructions. Sheet dates and positional accuracy vary; consult the original map. LiDAR and archaeological datasets have not yet been imported. A map feature is not permission to enter, survey or detect on land. Shared locations are loaded from the local LXC catalogue; additional locations added here are saved only in this browser.</section>
 </main>
 <dialog id="study-dialog">
 <form id="study-form">
-<h2>Add a study location</h2>
-<p>Choose coordinates manually or use the centre of the current map. Names are saved in this browser.</p>
-<label for="location-name">Town or study name</label>
-<input id="location-name" name="name" maxlength="80" required placeholder="e.g. Stanwell Moor">
+<h2>Add a house</h2>
+<p>Choose coordinates manually or use the centre of the current map. This adds a browser-only location. The shared catalogue is managed separately on the LXC.</p>
+<label for="location-name">House name or address</label>
+<input id="location-name" name="name" maxlength="80" required placeholder="e.g. Previous home">
 <div class="form-grid"><div><label for="latitude">Latitude</label><input type="number" id="latitude" step="any" min="49" max="61" required></div><div><label for="longitude">Longitude</label><input type="number" id="longitude" step="any" min="-9" max="3" required></div></div>
+<div class="form-grid"><div><label for="from-date">From date</label><input type="text" id="from-date" placeholder="DD-MM-YYYY" maxlength="10" required></div><div><label for="to-date">To date</label><input type="text" id="to-date" placeholder="DD-MM-YYYY" maxlength="10"></div></div>
+<p class="helper">If the day is unknown, enter MM-YYYY and the day defaults to 01. Leave To blank for your current home.</p>
 <p class="helper">Coordinates: decimal degrees (Great Britain area). Pan the map before opening this form to use another town centre.</p>
 <button type="button" class="secondary" id="use-map-centre">Use current map centre</button>
-<div class="dialog-actions"><button type="button" class="secondary" id="cancel-study">Cancel</button><button type="submit" class="primary">Add location</button></div>
+<div class="dialog-actions"><button type="button" class="secondary" id="cancel-study">Cancel</button><button type="submit" class="primary">Add house</button></div>
 <p id="form-error" role="alert" class="error"></p>
 </form>
 </dialog>
