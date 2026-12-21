@@ -1,0 +1,639 @@
+[
+  {
+    "title": "Environment Agency 1 m LiDAR DTM",
+    "url": "https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc",
+    "description": "Bare-earth elevation raster for terrain, hillshade and future relief visualisations. Verify study-area coverage before acquisition.",
+    "category": "LiDAR",
+    "region": "England",
+    "access": "Open Government Licence",
+    "periods": [
+      "Ice Age",
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "LiDAR time-stamped terrain surveys",
+    "url": "https://www.data.gov.uk/dataset/8275e71e-1516-42a1-bb0c-4fa73807fe2b/lidar-dtm-time-stamped-tiles",
+    "description": "Archived terrain rasters at different survey dates and resolutions, where available.",
+    "category": "LiDAR",
+    "region": "England",
+    "access": "Check availability",
+    "periods": [
+      "Ice Age",
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "LiDAR point cloud archive",
+    "url": "https://www.data.gov.uk/dataset/977a4ca4-1759-4f26-baa7-b566bd7ca7bf/lidar-point-cloud",
+    "description": "Original elevation points for later detailed terrain analysis; large downloads require storage planning.",
+    "category": "LiDAR",
+    "region": "England",
+    "access": "Check availability",
+    "periods": [
+      "Ice Age",
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Historic England aerial archaeology mapping",
+    "url": "https://historicengland.org.uk/research/results/aerial-archaeology-mapping-explorer",
+    "description": "Expert interpretations of archaeological features visible from aerial photographs and other remote sensing.",
+    "category": "Archaeology",
+    "region": "England",
+    "access": "Public viewer",
+    "periods": [
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Historic England aerial investigation GIS data",
+    "url": "https://www.data.gov.uk/dataset/0c712913-9576-4e05-a22c-21de1fa97690/historic-england-aerial-investigation-mapping-gis-data",
+    "description": "Downloadable spatial mapping data. Keep protective context and source provenance.",
+    "category": "Archaeology",
+    "region": "England",
+    "access": "Open Government Licence",
+    "periods": [
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "National Heritage List for England",
+    "url": "https://historicengland.org.uk/listing/the-list/data-downloads/",
+    "description": "Official protected heritage boundaries, parks, buildings and other designations. Essential protection layer before field activity.",
+    "category": "Heritage protections",
+    "region": "England",
+    "access": "Open Government Licence",
+    "periods": [
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Keys to the Past",
+    "url": "https://keystothepast.info/",
+    "description": "Public selection of Northumberland and Durham Historic Environment Record material; not a complete HER search.",
+    "category": "Archaeology",
+    "region": "Northumberland / Durham",
+    "access": "Public viewer",
+    "periods": [
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Northumberland Historic Landscape Characterisation",
+    "url": "https://archaeologydataservice.ac.uk/archives/view/northumberland_hlc_2015/overview.cfm",
+    "description": "Landscape character, changes in historical field systems, settlement and woodland. GIS supply and access terms need checking.",
+    "category": "Landscape",
+    "region": "Northumberland",
+    "access": "Archive / enquiry",
+    "periods": [
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Corbridge extensive urban survey",
+    "url": "https://www.northumberland.gov.uk/NorthumberlandCountyCouncil/media/Planning-and-Building/Conservation/Archaeology/Corbridge.pdf",
+    "description": "Historical overview and archaeological assessment of Corbridge with historic map illustrations.",
+    "category": "Archaeology",
+    "region": "Corbridge",
+    "access": "Public report",
+    "periods": [
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Hadrian's Wall National Mapping Programme",
+    "url": "https://historicengland.org.uk/research/results/reports/73-2009",
+    "description": "Published methodology and results from aerial archaeology mapping of the Roman frontier and wider landscape.",
+    "category": "Archaeology",
+    "region": "Northumberland / Cumbria",
+    "access": "Public report",
+    "periods": [
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Archaeology Data Service",
+    "url": "https://archaeologydataservice.ac.uk/",
+    "description": "Reports, archaeological datasets, excavation archives and survey records; check individual licences.",
+    "category": "Archaeology",
+    "region": "UK",
+    "access": "Archive / enquiry",
+    "periods": [
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Historic England Aerial Photography Explorer",
+    "url": "https://historicengland.org.uk/images-books/archive/collections/aerial-photos/",
+    "description": "Digitised aerial photos from the twentieth century onward; imagery reuse rights vary.",
+    "category": "Aerial photography",
+    "region": "England",
+    "access": "Public viewer",
+    "periods": [
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "RAF Northumberland aerial photo collection",
+    "url": "https://historicengland.org.uk/images-books/photos/collection/APN01",
+    "description": "Vertical RAF photographs from the 1940s across Northumberland. Consult the archive for local coverage.",
+    "category": "Aerial photography",
+    "region": "Northumberland",
+    "access": "Archive / enquiry",
+    "periods": [
+      "1900–1949"
+    ]
+  },
+  {
+    "title": "Britain from Above",
+    "url": "https://www.britainfromabove.org.uk/",
+    "description": "Historical aerial photographs from the early twentieth century; coverage and reuse vary.",
+    "category": "Aerial photography",
+    "region": "Great Britain",
+    "access": "Public viewer",
+    "periods": [
+      "1900–1949",
+      "1950–1999"
+    ]
+  },
+  {
+    "title": "Environment Agency aerial photography",
+    "url": "https://www.data.gov.uk/collections/environment/aerial-photography",
+    "description": "Vertical and oblique aerial photography; check survey location, capture dates and rights.",
+    "category": "Aerial photography",
+    "region": "England",
+    "access": "Check availability",
+    "periods": [
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Copernicus Browser",
+    "url": "https://dataspace.copernicus.eu/ecosystem/services/copernicus-browser",
+    "description": "Modern multispectral satellite imagery for broad landscape and vegetation comparisons.",
+    "category": "Satellite",
+    "region": "International",
+    "access": "Public viewer",
+    "periods": [
+      "2000–present"
+    ]
+  },
+  {
+    "title": "National Library of Scotland historic maps",
+    "url": "https://maps.nls.uk/geo/explore/",
+    "description": "Georeferenced historical OS maps. Use external viewer until API/imagery terms are confirmed.",
+    "category": "Historic maps",
+    "region": "Great Britain",
+    "access": "Public viewer",
+    "periods": [
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Northumberland Communities: Corbridge maps",
+    "url": "https://communities.northumberland.gov.uk/Corbridge_C14.htm",
+    "description": "Historical Ordnance Survey editions and scales for Corbridge.",
+    "category": "Historic maps",
+    "region": "Corbridge",
+    "access": "Public reference",
+    "periods": [
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Northumberland Communities: Corbridge plans",
+    "url": "https://communities.northumberland.gov.uk/Corbridge_C15.htm",
+    "description": "Early county maps, including 1610 and 1769, and tithe plans of 1841.",
+    "category": "Historic maps",
+    "region": "Corbridge",
+    "access": "Public reference",
+    "periods": [
+      "1500–1799",
+      "1800–1899"
+    ]
+  },
+  {
+    "title": "Corbridge enclosure map (1778)",
+    "url": "https://townmaps.history.ac.uk/townmap/northumberland-corbridge-1778/",
+    "description": "Catalogue record for John Fryer's enclosure map, with archival references.",
+    "category": "Historic maps",
+    "region": "Corbridge",
+    "access": "Archive / enquiry",
+    "periods": [
+      "1500–1799"
+    ]
+  },
+  {
+    "title": "Fryer village plan (1779)",
+    "url": "https://townmaps.history.ac.uk/townmap/northumberland-corbridge-1779/",
+    "description": "Archive catalogue record for the detailed village plan.",
+    "category": "Historic maps",
+    "region": "Corbridge",
+    "access": "Archive / enquiry",
+    "periods": [
+      "1500–1799"
+    ]
+  },
+  {
+    "title": "Fryer's Northumberland map (1820)",
+    "url": "https://communities.northumberland.gov.uk/007193.htm",
+    "description": "Early nineteenth-century county map covering Corbridge and the surrounding area.",
+    "category": "Historic maps",
+    "region": "Northumberland",
+    "access": "Public reference",
+    "periods": [
+      "1800–1899"
+    ]
+  },
+  {
+    "title": "Corbridge tithe map (1841)",
+    "url": "https://communities.northumberland.gov.uk/007215.htm",
+    "description": "Historic tithe plan with numbered parcels linked to the apportionment.",
+    "category": "Historic maps",
+    "region": "Corbridge",
+    "access": "Public reference",
+    "periods": [
+      "1800–1899"
+    ]
+  },
+  {
+    "title": "Corbridge tithe award (1841)",
+    "url": "https://communities.northumberland.gov.uk/007216.htm",
+    "description": "Associated written historic tithe award and property records.",
+    "category": "Archives",
+    "region": "Corbridge",
+    "access": "Public reference",
+    "periods": [
+      "1800–1899"
+    ]
+  },
+  {
+    "title": "Dudley Stamp land utilisation survey",
+    "url": "https://environment.data.gov.uk/dataset/7a723d0f-d465-11e4-b475-f0def148f590",
+    "description": "Digital land-use mapping from 1933–1949; licence and coverage to be checked before integration.",
+    "category": "Landscape",
+    "region": "Great Britain",
+    "access": "Check licence",
+    "periods": [
+      "1900–1949"
+    ]
+  },
+  {
+    "title": "GB1900 Gazetteer",
+    "url": "https://data.nls.uk/data/map-spatial-data/gb1900/",
+    "description": "Names and text transcribed from historical OS maps, 1888–1913.",
+    "category": "Gazetteer",
+    "region": "Great Britain",
+    "access": "CC0",
+    "periods": [
+      "1800–1899",
+      "1900–1949"
+    ]
+  },
+  {
+    "title": "Northumberland Archives",
+    "url": "https://northumberlandarchives.com/catalogue/",
+    "description": "Catalogue of maps, plans, photographs and records. Reproduction rights may require permission.",
+    "category": "Archives",
+    "region": "Northumberland",
+    "access": "Archive / enquiry",
+    "periods": [
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Manorial Documents Register",
+    "url": "https://discovery.nationalarchives.gov.uk/manor-search",
+    "description": "Index of historic manor surveys, maps, court rolls and other records.",
+    "category": "Archives",
+    "region": "England / Wales",
+    "access": "Archive / enquiry",
+    "periods": [
+      "Medieval",
+      "1500–1799",
+      "1800–1899"
+    ]
+  },
+  {
+    "title": "BGS geology web map services",
+    "url": "https://www.bgs.ac.uk/technologies/web-map-services-wms/web-map-services-geology-50k/",
+    "description": "Bedrock, superficial deposits and other geological context through BGS web services.",
+    "category": "Geology",
+    "region": "Great Britain",
+    "access": "Web map service",
+    "periods": [
+      "Ice Age",
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "BGS borehole index",
+    "url": "https://www.bgs.ac.uk/datasets/boreholes-index/",
+    "description": "Subsurface site investigation records, useful for environmental reconstruction with expert interpretation.",
+    "category": "Geology",
+    "region": "Great Britain",
+    "access": "Check licence",
+    "periods": [
+      "Ice Age",
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "BRITICE Glacial Mapping Project",
+    "url": "https://sheffield.ac.uk/geography-planning/research/geography/projects/britice",
+    "description": "GIS of glacial landforms associated with the last British-Irish Ice Sheet.",
+    "category": "Geology",
+    "region": "Great Britain / Ireland",
+    "access": "Download available",
+    "periods": [
+      "Ice Age",
+      "Prehistoric"
+    ]
+  },
+  {
+    "title": "North East Regional Research Framework",
+    "url": "https://researchframeworks.org/nerf/",
+    "description": "Regional evidence and research agendas, from early prehistory onward.",
+    "category": "Archaeology",
+    "region": "North East England",
+    "access": "Public reference",
+    "periods": [
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "UK Soil Observatory",
+    "url": "https://www.ukso.org/",
+    "description": "Soil data and broad landscape characteristics; different datasets have different licence conditions.",
+    "category": "Geology",
+    "region": "UK",
+    "access": "Check licence",
+    "periods": [
+      "Ice Age",
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Ancient Woodland Inventory",
+    "url": "https://ckan.publishing.service.gov.uk/dataset/ancient-woodland-england",
+    "description": "Mapped historically wooded areas; check latest coverage and updated inventory.",
+    "category": "Environment",
+    "region": "England",
+    "access": "Check licence",
+    "periods": [
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "MAGIC environmental map",
+    "url": "https://magic.defra.gov.uk/",
+    "description": "Environmental designations and protected land context.",
+    "category": "Environment",
+    "region": "Great Britain",
+    "access": "Public viewer",
+    "periods": [
+      "Ice Age",
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Ordnance Survey OpenData",
+    "url": "https://www.ordnancesurvey.co.uk/products/open-data",
+    "description": "Modern roads, rivers, place names and mapping; acquisition deferred until storage is agreed.",
+    "category": "Modern mapping",
+    "region": "Great Britain",
+    "access": "Open Government Licence",
+    "periods": [
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Portable Antiquities Scheme",
+    "url": "https://finds.org.uk/database",
+    "description": "Published records of finds. Use only permitted aggregated data; sensitive findspots remain restricted.",
+    "category": "Archaeology",
+    "region": "England / Wales",
+    "access": "Restricted location data",
+    "periods": [
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "HM Land Registry INSPIRE polygons",
+    "url": "https://use-land-property-data.service.gov.uk/datasets/inspire",
+    "description": "Indicative registered land parcel extents; not legal boundaries, ownership or permission.",
+    "category": "Modern mapping",
+    "region": "England / Wales",
+    "access": "Open dataset",
+    "periods": [
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Greater London Historic Environment Record",
+    "url": "https://glher.historicengland.org.uk/",
+    "description": "Historic environment records for future Bedfont and neighbouring Greater London study areas.",
+    "category": "Archaeology",
+    "region": "Greater London",
+    "access": "Public viewer",
+    "periods": [
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Open Domesday",
+    "url": "https://opendomesday.org/",
+    "description": "Domesday place records for 1086, including Staines and East Bedfont.",
+    "category": "Archives",
+    "region": "England",
+    "access": "Public reference",
+    "periods": [
+      "Medieval"
+    ]
+  },
+  {
+    "title": "The National Archives maps and plans",
+    "url": "https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/maps-and-plans-an-overview/",
+    "description": "Research guidance for historic maps, land valuation and national farm survey records.",
+    "category": "Archives",
+    "region": "England / Wales",
+    "access": "Archive / enquiry",
+    "periods": [
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "Historic England LiDAR survey guidance",
+    "url": "https://historicengland.org.uk/images-books/publications/using-airborne-lidar-in-archaeological-survey",
+    "description": "Technical guidance for terrain interpretation and visualisation.",
+    "category": "Method",
+    "region": "England",
+    "access": "Public report",
+    "periods": [
+      "Ice Age",
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  }
+]

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>MappingDiscovery</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+<script defer src="vendor/leaflet/leaflet.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="MappingDiscovery home"><span class="brand-mark" aria-hidden="true">⌖</span><span>Mapping<span class="brand-accent">Discovery</span></span></a>
+  <span class="release" id="version">Mapping workspace</span>
+</header>
+<main>
+<section class="study-toolbar" aria-label="Study area settings">
+  <div class="toolbar-title"><div class="eyebrow">Study area</div><h1 id="study-title">Corbridge</h1><p id="centre-description">Market Cross, Northumberland</p></div>
+  <div class="controls">
+    <label for="study-select">Location</label><select id="study-select"></select>
+    <button type="button" class="secondary" id="add-study">+ Add location</button>
+  </div>
+  <div class="controls radius-controls">
+    <label for="radius">Radius (km)</label><div class="range-row"><input type="range" id="radius" min="1" max="20" step="0.5" value="5"><output id="radius-output" for="radius">5 km</output></div>
+  </div>
+  <div class="area-stat"><span>Study area</span><strong id="area-output">78.54 km²</strong></div>
+</section>
+<div class="workspace">
+  <section class="map-card" aria-label="Interactive study map">
+    <div class="map-toolbar"><div><h2>Landscape map</h2><p>Modern base map · configurable study boundary</p></div><div class="map-actions"><button id="fit-study" type="button" class="secondary">Fit study area</button><button id="export-area" type="button" class="secondary">Export GeoJSON</button></div></div>
+    <div id="map" aria-label="Map showing selected study location"></div>
+    <div id="map-message" class="map-message" role="status" hidden></div>
+    <div class="map-footer"><div class="legend"><i class="legend-circle"></i> Study boundary <i class="legend-centre"></i> Study centre</div><span id="coordinate-output"></span></div>
+    <div class="map-footer layer-row"><label><input id="basemap-toggle" type="checkbox" checked> Modern map</label><label><input id="boundary-toggle" type="checkbox" checked> Study boundary</label><span class="muted">Historical and LiDAR layers: not yet imported</span></div>
+  </section>
+  <aside class="catalogue" aria-label="Historical research sources">
+    <div class="catalogue-head"><h2>Research sources</h2><p>Explore the evidence available for each period.</p></div>
+    <label class="search-label" for="source-search">Search the catalogue</label>
+    <input type="search" id="source-search" placeholder="e.g. LiDAR, tithe, Roman">
+    <div class="period-heading">Historical period</div>
+    <div class="timeline" id="timeline" aria-label="Filter sources by historical period"></div>
+    <div class="results-meta"><span id="source-count"></span><span>Source references</span></div>
+    <div id="source-list" class="source-list" aria-live="polite"></div>
+  </aside>
+</div>
+<section class="footer-note"><strong>Research status:</strong> This release displays modern mapping, a study boundary and reference links. Historical layers and archaeological datasets have not been imported. A map feature is not permission to enter, survey or detect on land. Study locations added on this device are saved in this browser only.</section>
+</main>
+<dialog id="study-dialog">
+<form id="study-form">
+<h2>Add a study location</h2>
+<p>Choose coordinates manually or use the centre of the current map. Names are saved in this browser.</p>
+<label for="location-name">Town or study name</label>
+<input id="location-name" name="name" maxlength="80" required placeholder="e.g. Stanwell Moor">
+<div class="form-grid"><div><label for="latitude">Latitude</label><input type="number" id="latitude" step="any" min="49" max="61" required></div><div><label for="longitude">Longitude</label><input type="number" id="longitude" step="any" min="-9" max="3" required></div></div>
+<p class="helper">Coordinates: decimal degrees (Great Britain area). Pan the map before opening this form to use another town centre.</p>
+<button type="button" class="secondary" id="use-map-centre">Use current map centre</button>
+<div class="dialog-actions"><button type="button" class="secondary" id="cancel-study">Cancel</button><button type="submit" class="primary">Add location</button></div>
+<p id="form-error" role="alert" class="error"></p>
+</form>
+</dialog>
+<noscript><p>This mapping application requires JavaScript.</p></noscript>
+</body>
+</html>

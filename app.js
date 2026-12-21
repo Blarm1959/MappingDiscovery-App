@@ -1,0 +1,107 @@
+"use strict";
+const initialStudy = {id:"corbridge",name:"Corbridge", description:"Market Cross, Northumberland",lat:54.97405015,lon:-2.01982526,radius:5,gridReference:"NY 98829 64382",source:"https://historicengland.org.uk/listing/the-list/list-entry/1155090"};
+const storageKey = "mappingdiscovery.studies.v1";
+const periods = ["All periods","Ice Age","Prehistoric","Roman","Medieval","1500–1799","1800–1899","1900–1949","1950–1999","2000–present"];
+const el = id => document.getElementById(id);
+const cleanStudy = s => s && typeof s.name === "string" && s.name.trim() && typeof s.id === "string" && Number.isFinite(s.lat) && s.lat >= 49 && s.lat <= 61 && Number.isFinite(s.lon) && s.lon >= -9 && s.lon <= 3 && Number.isFinite(s.radius) && s.radius >= 1 && s.radius <= 20;
+let studies = [initialStudy], selectedId = initialStudy.id;
+try {
+ const saved = JSON.parse(localStorage.getItem(storageKey)||"null");
+ if(saved && Array.isArray(saved.studies)) {
+   const valid = saved.studies.filter(cleanStudy);
+   studies = [initialStudy, ...valid.filter(x => x.id !== initialStudy.id)];
+   const c = valid.find(x=>x.id===initialStudy.id); if(c) studies[0] = {...initialStudy,radius:c.radius};
+   if(studies.some(s=>s.id===saved.selectedId)) selectedId=saved.selectedId;
+ }
+} catch(e) { console.warn("Study preferences could not be read",e); }
+function saveStudies(){try{localStorage.setItem(storageKey,JSON.stringify({studies,selectedId}));}catch(e){console.warn("Study preferences could not be saved",e);}}
+function current(){return studies.find(s=>s.id===selectedId)||studies[0];}
+let map, boundary, marker, basemap, sourceRows=[], activePeriod=periods[0];
+const fmt = n=>n.toLocaleString("en-GB",{maximumFractionDigits:2,minimumFractionDigits:2});
+function updateStudies(){
+ el("study-select").replaceChildren(...studies.map(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.name;return o;}));
+ el("study-select").value=selectedId;
+}
+function refreshStudy(fit=false){
+ const s=current();
+ el("study-title").textContent=s.name;el("centre-description").textContent=s.description||"Custom study centre";
+ el("radius").value=s.radius;el("radius-output").textContent=s.radius+" km";
+ el("area-output").textContent=fmt(Math.PI*s.radius*s.radius)+" km²";
+ el("coordinate-output").textContent=(s.gridReference?s.gridReference+" · ":"")+s.lat.toFixed(5)+", "+s.lon.toFixed(5);
+ if(map && boundary){
+   boundary.setLatLng([s.lat,s.lon]).setRadius(s.radius*1000);
+   marker.setLatLng([s.lat,s.lon]).unbindTooltip().bindTooltip(document.createTextNode(s.name+" study centre"),{direction:"top"});
+   if(fit) map.fitBounds(boundary.getBounds(),{padding:[32,32],maxZoom:14});
+ }
+ saveStudies();
+}
+function initialiseMap(){
+ if(!window.L){el("map-message").hidden=false;el("map-message").textContent="Map library could not load. Study settings and source catalogue remain available.";return;}
+ map=L.map("map",{minZoom:5,maxZoom:19,worldCopyJump:true,zoomControl:true,attributionControl:true}).setView([current().lat,current().lon],12);
+ basemap=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Report a map issue</a>'});
+ let tileFailures=0;
+ basemap.on("tileerror",()=>{tileFailures++;if(tileFailures>=3){el("map-message").hidden=false;el("map-message").textContent="Modern map tiles could not load. Check internet access and the map service. The study boundary is still available.";}});
+ basemap.on("load",()=>{if(tileFailures===0)el("map-message").hidden=true;tileFailures=0;});
+ basemap.addTo(map);
+ boundary=L.circle([current().lat,current().lon],{radius:current().radius*1000,color:"#176645",weight:2.5,fillColor:"#64b485",fillOpacity:0.15,interactive:false}).addTo(map);
+ marker=L.circleMarker([current().lat,current().lon],{radius:7,color:"#fff",weight:2,fillColor:"#176645",fillOpacity:1}).addTo(map);
+ L.control.scale({imperial:false,metric:true,maxWidth:130}).addTo(map);
+ el("basemap-toggle").addEventListener("change",e=>e.target.checked?basemap.addTo(map):map.removeLayer(basemap));
+ el("boundary-toggle").addEventListener("change",e=>e.target.checked?boundary.addTo(map):map.removeLayer(boundary));
+ setTimeout(()=>{map.invalidateSize();refreshStudy(true);},25);
+}
+function drawPeriods(){
+ const list=el("timeline");
+ list.replaceChildren(...periods.map(period=>{const b=document.createElement("button");b.type="button";b.className="period-btn";b.textContent=period;b.setAttribute("aria-pressed",String(period===activePeriod));b.addEventListener("click",()=>{activePeriod=period;drawPeriods();renderSources();});return b;}));
+}
+function renderSources(){
+ const q=el("source-search").value.trim().toLowerCase();
+ const rows=sourceRows.filter(r=>(activePeriod==="All periods"||r.periods.includes(activePeriod))&&(!q||[r.title,r.description,r.category,r.region,r.access].join(" ").toLowerCase().includes(q)));
+ el("source-count").textContent=rows.length+" of "+sourceRows.length+" sources";
+ const nodes=rows.map(r=>{
+   const a=document.createElement("a");a.href=r.url;a.target="_blank";a.rel="noopener noreferrer";a.className="source-card";
+   const title=document.createElement("span");title.className="source-name";title.textContent=r.title+" ↗";
+   const desc=document.createElement("p");desc.textContent=r.description;
+   const tags=document.createElement("div");tags.className="source-meta";
+   for(const x of [r.category,r.region,r.access]){const tag=document.createElement("span");tag.className="source-tag";tag.textContent=x;tags.append(tag);}
+   a.append(title,desc,tags);return a;
+ });
+ if(!nodes.length){const p=document.createElement("p");p.className="empty";p.textContent="No matching source references. Try a different period or search.";nodes.push(p);}
+ el("source-list").replaceChildren(...nodes);
+}
+async function fetchSources(){
+ try{const response=await fetch("sources.json");if(!response.ok) throw Error("HTTP "+response.status);const body=await response.json();if(!Array.isArray(body)) throw Error("Invalid catalogue");sourceRows=body.filter(r=>typeof r.title==="string"&&typeof r.url==="string"&&/^https:\/\//.test(r.url)&&Array.isArray(r.periods));renderSources();}
+ catch(e){el("source-count").textContent="Catalogue unavailable";el("source-list").textContent="The catalogue could not be loaded. Reload the page to try again.";console.error(e);}
+}
+function pointAtBearing(lat,lon,bearing,meters){
+ const d=meters/6371008.8, b=bearing*Math.PI/180, p=lat*Math.PI/180,l=lon*Math.PI/180;
+ const q=Math.asin(Math.sin(p)*Math.cos(d)+Math.cos(p)*Math.sin(d)*Math.cos(b));
+ const a=l+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(p),Math.cos(d)-Math.sin(p)*Math.sin(q));
+ return [((a*180/Math.PI+540)%360)-180,q*180/Math.PI];
+}
+function exportArea(){
+ const s=current(),ring=[];
+ for(let i=0;i<72;i++)ring.push(pointAtBearing(s.lat,s.lon,360-i*5,s.radius*1000));ring.push(ring[0]);
+ const collection={type:"FeatureCollection",features:[{type:"Feature",properties:{name:s.name,radius_km:s.radius,area_km2:Math.PI*s.radius*s.radius,centre_source:s.source||"User-defined"},geometry:{type:"Polygon",coordinates:[ring]}},{type:"Feature",properties:{name:s.name+" centre",grid_reference:s.gridReference||null},geometry:{type:"Point",coordinates:[s.lon,s.lat]}}]};
+ const blob=new Blob([JSON.stringify(collection,null,2)],{type:"application/geo+json"});
+ const link=document.createElement("a");const url=URL.createObjectURL(blob);link.href=url;link.download=s.name.trim().replace(/[^a-z0-9]+/gi,"-").toLowerCase()+"-"+s.radius+"km.geojson";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function fillCentre(){const p=map?map.getCenter():{lat:current().lat,lng:current().lon};el("latitude").value=p.lat.toFixed(6);el("longitude").value=p.lng.toFixed(6);}
+el("study-select").addEventListener("change",e=>{selectedId=e.target.value;refreshStudy(true);});
+el("radius").addEventListener("input",e=>{current().radius=Number(e.target.value);refreshStudy(false);});
+el("radius").addEventListener("change",()=>refreshStudy(true));
+el("fit-study").addEventListener("click",()=>refreshStudy(true));
+el("export-area").addEventListener("click",exportArea);
+el("source-search").addEventListener("input",renderSources);
+el("add-study").addEventListener("click",()=>{el("study-form").reset();el("form-error").textContent="";fillCentre();el("study-dialog").showModal();});
+el("cancel-study").addEventListener("click",()=>el("study-dialog").close());
+el("use-map-centre").addEventListener("click",fillCentre);
+el("study-form").addEventListener("submit",e=>{
+ e.preventDefault();const name=el("location-name").value.trim(),lat=Number(el("latitude").value),lon=Number(el("longitude").value);
+ if(!name||!Number.isFinite(lat)||!Number.isFinite(lon)||lat<49||lat>61||lon< -9||lon>3){el("form-error").textContent="Enter a valid study name and Great Britain coordinates.";return;}
+ if(studies.some(s=>s.name.toLowerCase()===name.toLowerCase())){el("form-error").textContent="A study location with that name already exists.";return;}
+ const s={id:"study-"+Date.now(),name,description:"Custom study centre",lat,lon,radius:5};
+ studies.push(s);selectedId=s.id;updateStudies();refreshStudy(true);el("study-dialog").close();
+});
+updateStudies();refreshStudy();drawPeriods();initialiseMap();fetchSources();
+fetch("release.json").then(r=>r.ok?r.json():null).then(r=>{if(r&&typeof r.version==="string")el("version").textContent="v"+r.version;}).catch(()=>{});
