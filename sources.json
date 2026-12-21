@@ -657,5 +657,104 @@
       "1950–1999",
       "2000–present"
     ]
+  },
+  {
+    "title": "Corbridge OS map c.1860 (six-inch)",
+    "url": "https://communities.northumberland.gov.uk/004943.htm",
+    "description": "Provisional aligned overlay for Corbridge; original first-edition scan.",
+    "category": "Historic map",
+    "region": "Corbridge",
+    "access": "Archive image",
+    "periods": [
+      "1800–1899"
+    ]
+  },
+  {
+    "title": "Corbridge OS map c.1897 (six-inch)",
+    "url": "https://communities.northumberland.gov.uk/006198.htm",
+    "description": "Provisional aligned overlay; original second-edition scan.",
+    "category": "Historic map",
+    "region": "Corbridge",
+    "access": "Archive image",
+    "periods": [
+      "1800–1899"
+    ]
+  },
+  {
+    "title": "Corbridge OS map c.1920 (six-inch)",
+    "url": "https://communities.northumberland.gov.uk/006720.htm",
+    "description": "Provisional aligned overlay; original third-edition scan.",
+    "category": "Historic map",
+    "region": "Corbridge",
+    "access": "Archive image",
+    "periods": [
+      "1900–1949"
+    ]
+  },
+  {
+    "title": "Corbridge OS map c.1860 (25-inch)",
+    "url": "https://communities.northumberland.gov.uk/004936.htm",
+    "description": "Detailed village-centre scan; source only, alignment still needed.",
+    "category": "Historic map",
+    "region": "Corbridge",
+    "access": "Archive image",
+    "periods": [
+      "1800–1899"
+    ]
+  },
+  {
+    "title": "Corbridge OS map c.1897 (25-inch)",
+    "url": "https://communities.northumberland.gov.uk/005990.htm",
+    "description": "Detailed village-centre scan; source only, alignment still needed.",
+    "category": "Historic map",
+    "region": "Corbridge",
+    "access": "Archive image",
+    "periods": [
+      "1800–1899"
+    ]
+  },
+  {
+    "title": "Corbridge OS map c.1920 (25-inch)",
+    "url": "https://communities.northumberland.gov.uk/006642.htm",
+    "description": "Detailed village-centre scan; source only, alignment still needed.",
+    "category": "Historic map",
+    "region": "Corbridge",
+    "access": "Archive image",
+    "periods": [
+      "1900–1949"
+    ]
+  },
+  {
+    "title": "Northumberland Archives historic planning records",
+    "url": "https://northumberlandarchives.com/learn/property-history/planning-records/",
+    "description": "Original planning and building control registers and plans, including some pre-1974 records. Check availability for the property.",
+    "category": "Property history",
+    "region": "Northumberland",
+    "access": "Archive enquiry",
+    "periods": [
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
+  },
+  {
+    "title": "BGS Geology 50K WMS",
+    "url": "https://www.bgs.ac.uk/technologies/web-map-services-wms/web-map-services-geology-50k/",
+    "description": "Bedrock, superficial deposits and artificial ground overlays including mapped quarrying and infill. Generalised regional evidence, not a property ground survey.",
+    "category": "Geology",
+    "region": "Great Britain",
+    "access": "Public WMS",
+    "periods": [
+      "Ice Age",
+      "Prehistoric",
+      "Roman",
+      "Medieval",
+      "1500–1799",
+      "1800–1899",
+      "1900–1949",
+      "1950–1999",
+      "2000–present"
+    ]
   }
 ]

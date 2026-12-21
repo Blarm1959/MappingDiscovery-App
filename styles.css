@@ -10,3 +10,7 @@
 .form-grid input{min-width:0}
 
 #landscape-status{color:var(--muted);font-size:12px;line-height:1.45;flex-basis:100%}#landscape-status[data-error=true]{color:#8a4817}#elevation-legend{font-size:12px;font-weight:650}.landscape-controls{background:#f9fbf9}
+
+.archive-raster{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none!important;max-height:none!important;pointer-events:none;user-select:none}.year-field input{width:125px}.year-field{max-width:300px!important}#year-status{flex-basis:100%;font-size:12px;color:var(--muted);line-height:1.5}#archive-source{font-size:12px}.alignment-panel{padding:12px 16px;background:#f9fbf9;border-top:1px solid var(--border)}.alignment-panel summary{font-weight:650;color:var(--green);cursor:pointer;font-size:13px}.alignment-panel[open]>*:not(summary){margin-top:10px}.alignment-panel label{font-size:12px;font-weight:650}.alignment-panel input{width:100%;min-width:0}.alignment-panel p{font-size:12px;color:var(--muted);line-height:1.5}.alignment-panel img{display:block;max-width:100%;max-height:550px;cursor:crosshair;border:1px solid var(--border);object-fit:contain}.alignment-panel img[hidden]{display:none}.history-field label{white-space:normal}
+
+.map-date-field output{border:1px solid var(--border);border-radius:7px;background:white;padding:9px 12px;min-height:38px;min-width:100px;white-space:nowrap}.historical-controls .history-field.year-field{flex:0 1 auto}.historical-controls .history-field:has(#historical-select){flex:1 1 255px;max-width:none}.history-field:has(#historical-select) select{width:100%}

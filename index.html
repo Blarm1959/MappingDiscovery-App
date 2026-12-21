@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="styles.css">
 <script defer src="vendor/leaflet/leaflet.js"></script>
+<script defer src="archive.js"></script>
 <script defer src="historical.js"></script>
 <script defer src="app.js"></script>
 </head>
@@ -30,19 +31,32 @@
 </section>
 <div class="workspace">
   <section class="map-card" aria-label="Interactive study map">
-    <div class="map-toolbar"><div><h2>Landscape map</h2><p>Compare historical map editions with the modern landscape</p></div><div class="map-actions"><button id="fit-study" type="button" class="secondary">Fit study area</button><button id="export-area" type="button" class="secondary">Export GeoJSON</button></div></div>
+    <div class="map-toolbar"><div><h2>Landscape map</h2><p>Compare historical map editions with the modern landscape</p></div><div class="map-actions"><button id="fit-house" type="button" class="secondary">Zoom to house</button><button id="fit-study" type="button" class="secondary">Fit study area</button><button id="export-area" type="button" class="secondary">Export GeoJSON</button></div></div>
     <div class="historical-controls" aria-label="Historical map layers">
+      <div class="history-field year-field"><label for="history-year">Year to investigate</label><div class="range-row"><input id="history-year" type="number" step="1" placeholder="e.g. 1854" aria-describedby="year-status"><button id="year-apply" class="secondary" type="button">Show map</button></div></div>
+      <div class="history-field map-date-field"><label for="map-date-found">Map date found</label><output id="map-date-found" aria-live="polite">—</output></div>
       <div class="history-field"><label for="historical-select">Historical map</label><select id="historical-select" disabled><option value="">None – no historical map</option></select></div>
       <div class="history-field"><label for="historical-opacity">Historical opacity</label><div class="range-row"><input type="range" id="historical-opacity" min="0" max="100" step="5" value="80" disabled><output id="historical-opacity-output" for="historical-opacity">80%</output></div></div>
+      <div class="history-field"><label for="historical-reveal">Swipe comparison</label><div class="range-row"><input type="range" id="historical-reveal" min="0" max="100" step="1" value="100"><output id="historical-reveal-output">100%</output></div></div>
+      <a id="archive-source" hidden target="_blank" rel="noopener noreferrer">Original archive scan</a>
+      <p id="year-status" role="status">Enter a year to select the latest available map on or before it.</p>
       <p id="historical-status" role="status">Checking historical map configuration…</p>
     </div>
     <div class="historical-controls landscape-controls" aria-label="Aerial and terrain overlays">
-      <div class="history-field"><label for="landscape-select">Aerial / terrain overlay</label><select id="landscape-select"><option value="">None – use modern map</option></select></div>
+      <div class="history-field"><label for="landscape-select">Aerial / terrain / geology overlay</label><select id="landscape-select"><option value="">None – use modern map</option></select></div>
       <div class="history-field"><label for="landscape-opacity">Overlay opacity</label><div class="range-row"><input type="range" id="landscape-opacity" min="0" max="100" step="5" value="100" disabled><output id="landscape-opacity-output" for="landscape-opacity">100%</output></div></div>
       <p id="landscape-status" role="status">Select aerial imagery or terrain relief to compare with historical maps.</p>
       <a id="elevation-legend" hidden target="_blank" rel="noopener noreferrer" href="https://environment.data.gov.uk/geoservices/datasets/13787b9a-26a4-4775-8523-806d13af58fc/wms?service=WMS&amp;version=1.3.0&amp;request=GetLegendGraphic&amp;format=image%2Fpng&amp;width=20&amp;height=20&amp;layer=Lidar_Composite_Elevation_DTM_1m">View elevation colour legend</a>
     </div>
     <div id="map" aria-label="Map showing selected study location"></div>
+    <details id="alignment-panel" class="alignment-panel"><summary>Align another historical map</summary>
+      <p>Use an image you have permission to use. Select None for the historical map and zoom the modern map to the same place. Choose matching landmarks in the scan and modern map; the result is saved in this browser only.</p>
+      <div class="form-grid"><div><label for="align-title">Map title</label><input id="align-title" type="text" maxlength="120"></div><div><label for="align-year">Map year</label><input id="align-year" type="number" min="1000" max="2100" step="1"></div></div>
+      <div class="form-grid"><div><label for="align-image">HTTPS scan image URL</label><input id="align-image" type="text"></div><div><label for="align-source">HTTPS original source page</label><input id="align-source" type="text"></div></div>
+      <label for="align-credit">Source / attribution</label><input id="align-credit" type="text" maxlength="200">
+      <div class="map-actions"><button id="align-load" type="button" class="secondary">Load scan</button><button id="align-reset" type="button" class="secondary">Reset points</button><button id="align-save" type="button" class="primary">Save aligned map</button></div>
+      <img id="align-preview" hidden alt="Historical scan: click a landmark to align it"><p id="align-status" role="status">Load a scan to begin.</p>
+    </details>
     <div id="map-message" class="map-message" role="status" hidden></div>
     <div class="map-footer"><div class="legend"><i class="legend-circle"></i> Study boundary <i class="legend-centre"></i> Study centre</div><span id="coordinate-output"></span></div>
     <div class="map-footer layer-row"><label><input id="basemap-toggle" type="checkbox" checked> Modern street map</label><label><input id="boundary-toggle" type="checkbox" checked> Study boundary</label><span class="muted">Historical overlays above aerial/terrain · study boundary on top</span></div>
@@ -57,7 +71,7 @@
     <div id="source-list" class="source-list" aria-live="polite"></div>
   </aside>
 </div>
-<section class="footer-note"><strong>Research status:</strong> Historical sheets are remotely served georeferenced maps, not exact-date reconstructions. Sheet dates and positional accuracy vary; consult the original map. Aerial imagery and LiDAR hillshade are streamed from their providers; acquisition dates, positional accuracy and coverage vary. Archaeological records are not yet mapped. A map feature is not permission to enter, survey or detect on land. Shared locations are loaded from the local LXC catalogue; additional locations added here are saved only in this browser.</section>
+<section class="footer-note"><strong>Research status:</strong> Historical sheets include streamed map series and locally aligned archive scans, not exact-date reconstructions. Local scan positioning is provisional and coverage may end inside the study area. Sheet dates and positional accuracy vary; consult the original map. Aerial imagery and LiDAR hillshade are streamed from their providers; acquisition dates, positional accuracy and coverage vary. Archaeological records are not yet mapped. A map feature is not permission to enter, survey or detect on land. Shared locations are loaded from the local LXC catalogue; additional locations added here are saved only in this browser.</section>
 </main>
 <dialog id="study-dialog">
 <form id="study-form">

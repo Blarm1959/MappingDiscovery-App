@@ -78,7 +78,7 @@ async function loadSharedCatalogue(){
  }finally{clearTimeout(timeout);}
 }
 function current(){return studies.find(s=>s.id===selectedId)||studies[0];}
-let map, boundary, marker, basemap, sourceRows=[], activePeriod=periods[0];
+let map, boundary, marker, basemap, historyController, sourceRows=[], activePeriod=periods[0];
 const fmt = n=>n.toLocaleString("en-GB",{maximumFractionDigits:2,minimumFractionDigits:2});
 function updateStudies(){
  el("study-select").replaceChildren(...studies.map(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.name;return o;}));
@@ -94,12 +94,14 @@ function refreshStudy(fit=false){
    boundary.setLatLng([s.lat,s.lon]).setRadius(s.radius*1000);
    marker.setLatLng([s.lat,s.lon]).unbindTooltip().bindTooltip(document.createTextNode(s.name+" study centre"),{direction:"top"});
    if(fit) map.fitBounds(boundary.getBounds(),{padding:[32,32],maxZoom:14});
+   historyController?.setStudy(s);
  }
  saveStudies();
+ if(sourceRows.length)renderSources();
 }
 function initialiseMap(){
  if(!window.L){el("map-message").hidden=false;el("map-message").textContent="Map library could not load. Study settings and source catalogue remain available.";return;}
- map=L.map("map",{minZoom:5,maxZoom:19,worldCopyJump:true,zoomControl:true,attributionControl:true}).setView([current().lat,current().lon],12);
+ map=L.map("map",{minZoom:5,maxZoom:19,zoomAnimation:false,worldCopyJump:true,zoomControl:true,attributionControl:true}).setView([current().lat,current().lon],12);
  basemap=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,zIndex:1,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Report a map issue</a>'});
  let tileFailures=0;
  basemap.on("tileerror",()=>{tileFailures++;if(tileFailures>=3){el("map-message").hidden=false;el("map-message").textContent="Modern map tiles could not load. Check internet access and the map service. The study boundary is still available.";}});
@@ -108,7 +110,8 @@ function initialiseMap(){
  boundary=L.circle([current().lat,current().lon],{radius:current().radius*1000,color:"#176645",weight:2.5,fillColor:"#64b485",fillOpacity:0.04,interactive:false}).addTo(map);
  marker=L.circleMarker([current().lat,current().lon],{radius:7,color:"#fff",weight:2,fillColor:"#176645",fillOpacity:1}).addTo(map);
  L.control.scale({imperial:false,metric:true,maxWidth:130}).addTo(map);
- window.MappingDiscoveryHistory?.initialise(map,L,document,window.fetch.bind(window));
+ historyController=window.MappingDiscoveryHistory?.initialise(map,L,document,window.fetch.bind(window));
+ historyController?.setStudy(current());
  el("basemap-toggle").addEventListener("change",e=>e.target.checked?basemap.addTo(map):map.removeLayer(basemap));
  el("boundary-toggle").addEventListener("change",e=>e.target.checked?boundary.addTo(map):map.removeLayer(boundary));
  setTimeout(()=>{map.invalidateSize();refreshStudy(true);},25);
@@ -119,7 +122,8 @@ function drawPeriods(){
 }
 function renderSources(){
  const q=el("source-search").value.trim().toLowerCase();
- const rows=sourceRows.filter(r=>(activePeriod==="All periods"||r.periods.includes(activePeriod))&&(!q||[r.title,r.description,r.category,r.region,r.access].join(" ").toLowerCase().includes(q)));
+ const s=current();const nearCorbridge=Math.abs(s.lat-54.97405)<.15&&Math.abs(s.lon+2.01983)<.25;
+ const rows=sourceRows.filter(r=>(r.region!=="Corbridge"||nearCorbridge)&&(activePeriod==="All periods"||r.periods.includes(activePeriod))&&(!q||[r.title,r.description,r.category,r.region,r.access].join(" ").toLowerCase().includes(q)));
  el("source-count").textContent=rows.length+" of "+sourceRows.length+" sources";
  const nodes=rows.map(r=>{
    const a=document.createElement("a");a.href=r.url;a.target="_blank";a.rel="noopener noreferrer";a.className="source-card";
@@ -153,6 +157,7 @@ function fillCentre(){const p=map?map.getCenter():{lat:current().lat,lng:current
 el("study-select").addEventListener("change",e=>{selectedId=e.target.value;refreshStudy(true);});
 el("radius").addEventListener("input",e=>{current().radius=Number(e.target.value);refreshStudy(false);});
 el("radius").addEventListener("change",()=>refreshStudy(true));
+el("fit-house").addEventListener("click",()=>{if(map)map.setView([current().lat,current().lon],18);});
 el("fit-study").addEventListener("click",()=>refreshStudy(true));
 el("export-area").addEventListener("click",exportArea);
 el("source-search").addEventListener("input",renderSources);

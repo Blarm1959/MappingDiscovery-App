@@ -1,0 +1,110 @@
+[
+  {
+    "id": "archive-007215",
+    "kind": "scan",
+    "label": "1841 \u00b7 Corbridge tithe map",
+    "year": 1841,
+    "approximate": false,
+    "description": "21 May 1841. Field plots and owners; provisional alignment, historical survey distortion may be significant. Scan coverage is local, not the whole study area.",
+    "image": "https://communities.northumberland.gov.uk/images/007215FS.jpg",
+    "source": "https://communities.northumberland.gov.uk/007215.htm",
+    "credit": "Northumberland Archives / Northumberland Communities",
+    "width": 1263,
+    "height": 1835,
+    "corners": [
+      [
+        54.9743431,
+        -2.03309465
+      ],
+      [
+        54.98365498,
+        -2.02077798
+      ],
+      [
+        54.96356287,
+        -2.01017022
+      ]
+    ]
+  },
+  {
+    "id": "archive-004943",
+    "kind": "scan",
+    "label": "c.1860 \u00b7 Corbridge OS first edition, six-inch",
+    "year": 1860,
+    "approximate": true,
+    "description": "Published in early 1860s; approximate date. Provisional alignment; stitched sheet seam may cause local offsets. Scan coverage is local, not the whole study area.",
+    "image": "https://communities.northumberland.gov.uk/images/004943FS.jpg",
+    "source": "https://communities.northumberland.gov.uk/004943.htm",
+    "credit": "Northumberland Archives / Northumberland Communities",
+    "width": 1236,
+    "height": 960,
+    "corners": [
+      [
+        54.98564958,
+        -2.04474949
+      ],
+      [
+        54.9840185,
+        -1.99349039
+      ],
+      [
+        54.96326089,
+        -2.0416074
+      ]
+    ]
+  },
+  {
+    "id": "archive-006198",
+    "kind": "scan",
+    "label": "c.1897 \u00b7 Corbridge OS second edition, six-inch",
+    "year": 1897,
+    "approximate": true,
+    "description": "Published in late 1890s; approximate date. Provisional alignment; stitched sheet seam may cause local offsets. Scan coverage is local, not the whole study area.",
+    "image": "https://communities.northumberland.gov.uk/images/006198FS.jpg",
+    "source": "https://communities.northumberland.gov.uk/006198.htm",
+    "credit": "Northumberland Archives / Northumberland Communities",
+    "width": 1255,
+    "height": 836,
+    "corners": [
+      [
+        54.98033806,
+        -2.03237678
+      ],
+      [
+        54.98140675,
+        -1.98341202
+      ],
+      [
+        54.96271363,
+        -2.03249468
+      ]
+    ]
+  },
+  {
+    "id": "archive-006720",
+    "kind": "scan",
+    "label": "c.1920 \u00b7 Corbridge OS third edition, six-inch",
+    "year": 1920,
+    "approximate": true,
+    "description": "Published in early 1920s; approximate date. Provisional alignment against road junctions, church and bridge. Scan coverage is local, not the whole study area.",
+    "image": "https://communities.northumberland.gov.uk/images/006720FS.jpg",
+    "source": "https://communities.northumberland.gov.uk/006720.htm",
+    "credit": "Northumberland Archives / Northumberland Communities",
+    "width": 1036,
+    "height": 695,
+    "corners": [
+      [
+        54.98145751,
+        -2.03676343
+      ],
+      [
+        54.98201755,
+        -1.9964012
+      ],
+      [
+        54.96635141,
+        -2.03616321
+      ]
+    ]
+  }
+]
