@@ -758,51 +758,6 @@
     ]
   },
   {
-    "title": "GPlates · global plate reconstruction (CAO2024)",
-    "url": "https://gwsdoc.gplates.org/models/#cao2024",
-    "description": "Scientific plate-motion model covering 0–1,800 million years. Coasts and regional positions are approximate; modern house coordinates have no exact deep-time equivalent.",
-    "category": "Tectonics",
-    "region": "Global",
-    "access": "Online model / research",
-    "periods": [
-      "Deep time"
-    ]
-  },
-  {
-    "title": "EarthByte · 1.8 billion years of plate motion",
-    "url": "https://www.youtube.com/watch?v=PA8r3FVw46c",
-    "description": "Published animation based on Cao et al. (2024), playing forward towards the present.",
-    "category": "Tectonics",
-    "region": "Global",
-    "access": "Online video",
-    "periods": [
-      "Deep time"
-    ]
-  },
-  {
-    "title": "USGS · Age of Earth",
-    "url": "https://pubs.usgs.gov/gip/geotime/age.html",
-    "description": "Radiometric evidence constraining the age of Earth; not a map of its early surface.",
-    "category": "Geology",
-    "region": "Global",
-    "access": "Public research",
-    "periods": [
-      "Deep time"
-    ]
-  },
-  {
-    "title": "International Chronostratigraphic Chart",
-    "url": "https://stratigraphy.org/chart",
-    "description": "International geological timescale and approximate boundaries of geological periods.",
-    "category": "Geology",
-    "region": "Global",
-    "access": "Public reference",
-    "periods": [
-      "Deep time",
-      "Ice Age"
-    ]
-  },
-  {
     "title": "BRITICE · Glacial landform map",
     "url": "https://shefuni.maps.arcgis.com/apps/webappviewer/index.html?id=fd78b03a74bb477c906c5d4e0ba9abaf",
     "description": "Interactive mapped evidence from the last British–Irish Ice Sheet. Modern terrain is not a dated ice-sheet reconstruction.",
@@ -834,19 +789,19 @@
     "region": "Global",
     "access": "Public research",
     "periods": [
-      "Deep time",
+      "Human origins",
       "Prehistoric"
     ]
   },
   {
     "title": "Natural History Museum · Britain's earliest human footprints",
     "url": "https://www.nhm.ac.uk/discover/the-oldest-human-footprints-in-europe.html",
-    "description": "Evidence from Happisburgh around 900,000 years ago, long before Homo sapiens appeared in Britain.",
+    "description": "Evidence from Happisburgh around 900,000 years ago, long before Homo sapiens appeared in Britain. Earlier-human context only, outside the 300,000-year Homo sapiens timeline.",
     "category": "Human origins",
     "region": "Great Britain",
     "access": "Public research",
     "periods": [
-      "Deep time",
+      "Human origins",
       "Prehistoric"
     ]
   },
@@ -858,7 +813,7 @@
     "region": "Global",
     "access": "Public research",
     "periods": [
-      "Deep time",
+      "Human origins",
       "Prehistoric"
     ]
   },

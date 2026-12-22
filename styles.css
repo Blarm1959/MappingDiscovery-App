@@ -28,9 +28,6 @@
 .deep-note{color:var(--muted)}
 .deep-links{display:flex;gap:6px 18px;flex-wrap:wrap}
 .deep-links a{color:var(--green);font-weight:650}
-#tectonic-map{height:clamp(230px,40vw,420px);background:#dce9ed;border:1px solid var(--border);border-radius:7px;z-index:0}
-#tectonic-map[hidden]{display:none}
-#tectonic-status{color:#42594a}
 @media(max-width:760px){.year-field{max-width:none!important;width:100%}.year-field input{width:100%;flex:1}.year-field .range-row{width:100%}}
 
 .deep-clock-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -41,14 +38,7 @@
 .deep-speed select{min-width:75px}
 #deep-rate{margin-top:5px}
 
-#map[hidden],#tectonic-map[hidden]{display:none!important}
-#tectonic-map{height:auto;background:#132c37;padding:9px;border-radius:9px}
-#globe-canvas{display:block;width:100%;height:clamp(280px,44vw,480px);touch-action:none;cursor:grab;outline-offset:-3px}
-#globe-canvas:active{cursor:grabbing}
-.globe-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;color:#e1edee;font-size:12px}
-.globe-controls input{accent-color:#a8d5bd;width:100px}
-#globe-caption{color:#d5e5e7;text-align:center;margin-top:8px}
-#deep-view{max-width:100%}
+#map[hidden]{display:none!important}
 
 .map-toolbar[hidden],.historical-controls[hidden],.alignment-panel[hidden],.map-footer[hidden],.deep-controls button[hidden],#earth-explorer[hidden],#explore-form[hidden],#explore-map-wrap[hidden]{display:none!important}
 #earth-explorer{background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px}
@@ -83,4 +73,3 @@
 .place-delete-options label{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:650}
 #include-permanent{accent-color:#a23232}
 
-#globe-caption[data-mismatch="true"]{color:#ffe1a5}

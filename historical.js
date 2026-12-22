@@ -176,7 +176,7 @@
      deep.render(info);
      if(year===null){
        rebuild();updateMapDate(historic.items.find(x=>x.id===historic.select.value));
-       status.textContent=raw?"Enter a year (e.g. 496, 8000 BC) or age (e.g. 10000 years ago, 300 Ma, 4.54 billion years ago).":"Enter a year to select the closest map on or before it, or the earliest later map.";return;
+       status.textContent=raw?"Enter a year or BC date (e.g. 496, 8000 BC) or an age within the last 300,000 years (e.g. 10,000 years ago).":"Enter a year to select the closest map on or before it, or the earliest later map.";return;
      }
      rebuild();
      if(info.label==="Present"){historic.select.value="";void historic.change();status.textContent="Present-day landscape. Historical maps remain available in the dropdown.";return;}

@@ -1,7 +1,7 @@
 "use strict";
 const initialStudy = {id:"corbridge",name:"Corbridge", description:"Market Cross, Northumberland",lat:54.97405015,lon:-2.01982526,radius:5,gridReference:"NY 98829 64382",source:"https://historicengland.org.uk/listing/the-list/list-entry/1155090"};
 const storageKey = "mappingdiscovery.studies.v1";
-const periods = ["All periods","Deep time","Ice Age","Prehistoric","Roman","Medieval","1500–1799","1800–1899","1900–1949","1950–1999","2000–present"];
+const periods = ["All periods","Human origins","Ice Age","Prehistoric","Roman","Medieval","1500–1799","1800–1899","1900–1949","1950–1999","2000–present"];
 const el = id => document.getElementById(id);
 const cleanStudy = s => s && typeof s.name === "string" && s.name.trim() && typeof s.id === "string" && Number.isFinite(s.lat) && s.lat >= -90 && s.lat <= 90 && Number.isFinite(s.lon) && s.lon >= -180 && s.lon <= 180 && Number.isFinite(s.radius) && s.radius >= 1 && s.radius <= 20;
 function validDate(value){
