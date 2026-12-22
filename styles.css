@@ -82,3 +82,5 @@
 .place-delete-options{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
 .place-delete-options label{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:650}
 #include-permanent{accent-color:#a23232}
+
+#globe-caption[data-mismatch="true"]{color:#ffe1a5}

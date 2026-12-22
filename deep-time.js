@@ -1,6 +1,6 @@
 "use strict";
 (function(global){
- const MAX_AGE=4.54e9;
+ const MAX_AGE=4.54e9, MODEL_OLDEST=1.8e9, MODEL_YOUNGEST=100000;
  // Each segment is [oldest age, youngest age, years per second at ×1].
  const BANDS=Object.freeze([[MAX_AGE,1e6,1e9],[1e6,1e5,1e5],[1e5,1e4,1e4],[1e4,1000,1000],[1000,100,100],[100,10,10],[10,0,1]].map(Object.freeze));
  const DURATION=BANDS.reduce((total,[old,young,rate])=>total+(old-young)/rate,0);
@@ -192,8 +192,14 @@
    global.addEventListener("resize",schedule);
    if(typeof global.ResizeObserver==="function")new global.ResizeObserver(schedule).observe(canvas);
    return {
-     setData(data){lines=extractLines(data);pt=null;schedule();return lines.length;},
-     setPoint(value){pt=value;if(pt)centre=[pt[1],pt[0]];schedule();},
+     setFrame(data,value){
+       const replacement=extractLines(data);
+       if(!replacement.length)return false;
+       // Change coastlines and their matching point together, without drawing a blank frame.
+       lines=replacement;pt=value;
+       if(pt)centre=[pt[1],pt[0]];
+       schedule();return true;
+     },
      clear(){lines=[];pt=null;schedule();},
      reset(){zoom=1;centre=pt?[pt[1],pt[0]]:[-15,30];document.getElementById("globe-zoom").value="1";schedule();},
      setZoom(value){zoom=clamp(value,1,3);schedule();},
@@ -202,7 +208,7 @@
  }
  function initialise(L,document,fetcher,applyDate,onLocalVisibility=()=>{},onPlacesChanged=()=>{}){
    const get=id=>document.getElementById(id),panel=get("deep-time-panel"),world=get("tectonic-map");
-   let study=null,current=null,sequence=[],index=-1,playing=false,timer=null,serial=0,request=null,modelLoaded=false,failed=false,localVisible=true;
+   let study=null,current=null,sequence=[],index=-1,playing=false,timer=null,serial=0,request=null,snapshot=null,pendingAge=null,modelError="",localVisible=true;
    let explorePoint=null,savedHouseDate=null,exploreMap=null,exploreMarker=null,lastExplorerVisible=false,centreExplorer=false;
    const exploreArea=get("earth-explorer"),exploreMapWrap=get("explore-map-wrap"),exploreForm=get("explore-form");
    const saveRow=get("explore-save-row"),saveButton=get("explore-save");
@@ -291,7 +297,7 @@
      get("save-permanent").checked=false;
      get("saved-point-name").value=point.name||"";
      get("explore-save-status").textContent="";
-     centreExplorer=centre;panel.open=true;viewControl.value="auto";failed=false;
+     centreExplorer=centre;panel.open=true;viewControl.value="auto";
      clearWorld();setDate("present");syncView();
    }
    function openExplorer(){
@@ -340,7 +346,14 @@
      if(visible!==localVisible||explorerVisible!==lastExplorerVisible){localVisible=visible;lastExplorerVisible=explorerVisible;onLocalVisibility(visible,explorerVisible);}
      if(explorerVisible&&!show)ensureExplorer();
      if(show&&wasHidden)globe.redraw();
-     get("globe-caption").textContent=modelLoaded?"Modelled coastlines · orange point when a valid approximate regional position is returned.":"Reference sphere only · no ancient coastline data loaded.";
+     get("deep-view-status").textContent=show
+       ?"Earth globe · reconstruction snapshots are individually dated."
+       :panel.open?(choice==="auto"&&current&&current.age<=Number(thresholdControl.value)
+         ?"Local reference map"+(exploring?"":" below the timeline")+" · automatic globe-to-map transition at "+Number(thresholdControl.value).toLocaleString("en-GB")+" years ago."
+         :"Local reference map."):"";
+     get("tectonic-status").hidden=!show;
+     updateModelText();
+     updateLoadButton();
    }
    viewControl.addEventListener("change",syncView);
    thresholdControl.addEventListener("change",syncView);
@@ -381,17 +394,48 @@
      position=advance(position,(now()-lastTime)/1000,speed,direction);
      stop();showClock();commitPosition();
    }
-   function clearWorld(){
-     serial++;if(request)request.abort();request=null;
-     modelLoaded=false;globe.clear();get("tectonic-status").textContent="";syncView();
+   function cancelRequest(){
+     serial++;if(request)request.abort();request=null;pendingAge=null;
    }
-   function canModel(){return current&&current.age>=100000&&current.age<=1.8e9;}
+   function clearWorld(){
+     cancelRequest();snapshot=null;modelError="";globe.clear();syncView();
+   }
+   function canModel(){return !!current&&current.age>=MODEL_YOUNGEST&&current.age<=MODEL_OLDEST;}
+   function targetAge(info=current){
+     return info?clamp(info.age,MODEL_YOUNGEST,MODEL_OLDEST)/1e6:null;
+   }
+   function canLoadSnapshot(){
+     return !!current&&(current.age>=MODEL_YOUNGEST||viewControl.value==="globe");
+   }
+   function ageLabel(ma){return ma.toLocaleString("en-GB",{maximumFractionDigits:6})+" Ma";}
+   function updateLoadButton(){
+     const button=get("deep-load");
+     button.disabled=!canLoadSnapshot();
+     button.textContent=current&&current.age>MODEL_OLDEST?"Load earliest reconstruction":"Load reconstruction";
+   }
+   function updateModelText(){
+     const caption=get("globe-caption"),status=get("tectonic-status"),parts=[];
+     if(snapshot){
+       const mismatch=!!current&&Math.abs(snapshot.age-current.age/1e6)>1e-7;
+       caption.textContent="Modelled coastlines at "+ageLabel(snapshot.age)+(mismatch?" · reference snapshot, not the clock date.":".")+" "+snapshot.pointNote;
+       caption.dataset.mismatch=String(mismatch);
+       if(current&&current.age>MODEL_OLDEST)parts.push("The clock predates this model. Its earliest supported reconstruction is 1,800 Ma; the displayed snapshot is later than the clock.");
+       else if(current&&current.age<MODEL_YOUNGEST)parts.push("The clock is newer than the app’s global-model interval; use the modern/local reference map for detail.");
+       else if(mismatch)parts.push("Holding the last successful reconstruction as the clock advances.");
+     }else{
+       caption.textContent="Reference sphere only · no ancient coastline data loaded.";
+       caption.dataset.mismatch="false";
+       if(current&&current.age>MODEL_OLDEST)parts.push("No reconstruction exists in this model for the clock date. Earliest supported snapshot: 1,800 Ma (a later reference).");
+     }
+     if(pendingAge!==null)parts.push("Loading scientific reconstruction at "+ageLabel(pendingAge)+"…"+(snapshot?" Keeping the displayed snapshot until it is ready.":""));
+     if(modelError)parts.push(modelError+(snapshot?" The last successful snapshot is retained.":" Use the published EarthByte animation or retry; no substitute geography has been invented."));
+     if(snapshot)parts.push("Snapshot: modelled coastlines at "+ageLabel(snapshot.age)+". "+snapshot.pointNote);
+     status.textContent=parts.join(" ");
+   }
    function render(info){
      const changed=!current||current.age!==info?.age;
-     if(changed&&(!playing||!info||info.age<100000||info.age>1.8e9)){
-       // Outside the model's age range never display a stale global map.
-       if(request||modelLoaded||!playing)clearWorld();
-     }
+     // Manual jumps may cancel an irrelevant in-flight request, but never erase a valid frame.
+     if(changed&&!playing&&!committing&&request&&targetAge(info)!==pendingAge)cancelRequest();
      current=info;lastRenderedAge=info?.age??null;
      if(!committing&&!playing){position=info?timeAtAge(info.age):DURATION;showClock();}
      if(!info){get("deep-clock").textContent="Choose a date";}
@@ -413,7 +457,7 @@
      get("deep-summary").textContent=message;
      get("deep-evidence").textContent=info.age>1.8e9?"Evidence: broad Earth history":info.age>=2.58e6&&canModel()?"Evidence: global tectonic model · approximate":info.age>=11700?"Evidence: glacial / geological research":"Evidence: local research and available historical maps";
      addLinks(info.age>1.8e9?[links.earth,links.chart,links.film]:info.age>=2.58e6&&canModel()?[links.plates,links.film,links.bgs,links.chart]:[links.humanOrigins,links.earlyBritain,links.modernBritain,links.farming,links.iceChrono,links.ice,links.iceMap,links.bgs,links.archaeology]);
-     get("deep-load").disabled=!canModel();
+     updateLoadButton();
      for(const id of ["deep-start","deep-present","deep-play","deep-reverse","deep-position","deep-jump-go"])get(id).disabled=false;
      get("deep-forward").disabled=info.age===0;
      get("deep-back").disabled=info.age>=MAX_AGE;
@@ -424,38 +468,44 @@
      if(!r.ok)throw Error("HTTP "+r.status);
      return r.json();
    }
-   async function loadWorld(){
-     if(!canModel())return;
-     clearWorld();const generation=serial,controller=new AbortController();request=controller;
-     const age=current.age/1e6,localStudy=explorePoint||study,arbitrary=explorePoint?(!explorePoint.studyId||explorePoint.kind==="place"):study?.kind==="place",status=get("tectonic-status");
+   async function loadWorld({force=false}={}){
+     if(!canLoadSnapshot())return;
+     const age=targetAge();
+     if(request){if(!force||pendingAge===age)return;cancelRequest();}
+     if(snapshot?.age===age&&!force)return;
+     const generation=++serial,controller=new AbortController();request=controller;pendingAge=age;modelError="";
+     const localStudy=explorePoint||study,arbitrary=explorePoint?(!explorePoint.studyId||explorePoint.kind==="place"):study?.kind==="place";
      const timeout=setTimeout(()=>controller.abort(),20000);
-     status.textContent="Loading scientific reconstruction from GPlates…";
+     updateModelText();
      try{
-       const data=await getJson(base+"coastlines/?time="+age+"&model="+model+"&wrap=true",controller.signal);
+       // Fetch matching coastlines and optional coarse regional position concurrently.
+       // Publish a single complete frame; no blank canvas between requests.
+       const coastline=getJson(base+"coastlines/?time="+age+"&model="+model+"&wrap=true",controller.signal);
+       let marker=Promise.resolve({pt:null,note:"No regional point selected."});
+       if(localStudy){
+         const precision=arbitrary?10:1,lat=Math.round(localStudy.lat*precision)/precision,lon=Math.round(localStudy.lon*precision)/precision;
+         marker=getJson(base+"reconstruct_points/?lats="+lat+"&lons="+lon+"&time="+age+"&model="+model+"&fc",controller.signal)
+           .then(result=>{const pt=pointFrom(result);return {pt,note:pt?"Orange marker: approximate reconstructed regional position ("+(arbitrary?"selected point":"house region")+"), with model uncertainty.":"No valid reconstructed regional position returned."};})
+           .catch(()=>({pt:null,note:"Regional position unavailable."}));
+       }
+       const [data,point]=await Promise.all([coastline,marker]);
        if(generation!==serial)return;
        if(data?.type!=="FeatureCollection"||!Array.isArray(data.features)||!data.features.length)throw Error("No coastline data");
        const valid=data.features.filter(x=>["Polygon","MultiPolygon","LineString","MultiLineString"].includes(x?.geometry?.type));
-       if(!valid.length)throw Error("No valid coastline features");
-       if(!globe.setData({type:"FeatureCollection",features:valid}))throw Error("No usable coastline geometry");
-       modelLoaded=true;syncView();
-       status.textContent="Snapshot: modelled coastlines at "+age.toLocaleString("en-GB")+" Ma. Not a model of ice extent or local terrain.";
-       failed=false;
-       if(localStudy){
-         try{
-           // Deliberately reconstruct only a coarse regional coordinate. No house name or precise position leaves the application for this model.
-           const precision=arbitrary?10:1;const lat=Math.round(localStudy.lat*precision)/precision,lon=Math.round(localStudy.lon*precision)/precision;
-           const result=await getJson(base+"reconstruct_points/?lats="+lat+"&lons="+lon+"&time="+age+"&model="+model+"&fc",controller.signal);
-           if(generation!==serial)return;
-           const pt=pointFrom(result);
-           if(pt){
-             globe.setPoint(pt);
-             status.textContent+=" Orange marker: approximate reconstructed regional position ("+(arbitrary?"selected point":"house region")+"), with model uncertainty.";
-           }else status.textContent+=" No valid reconstructed regional position returned.";
-         }catch(_){if(generation===serial)status.textContent+=" Regional position unavailable.";}
-       }
+       if(!valid.length||!globe.setFrame({type:"FeatureCollection",features:valid},point.pt))throw Error("No usable coastline geometry");
+       snapshot={age,pointNote:point.note};modelError="";
      }catch(error){
-       if(generation===serial){clearWorld();failed=true;status.textContent="Live GPlates reconstruction unavailable. Use the published EarthByte animation or retry Load reconstruction; no substitute geography has been invented.";}
-     }finally{clearTimeout(timeout);if(request===controller)request=null;}
+       if(generation===serial){controller.abort();modelError="Live GPlates reconstruction unavailable.";}
+     }finally{
+       clearTimeout(timeout);
+       if(request===controller){request=null;pendingAge=null;updateModelText();}
+     }
+   }
+   function requestAutomatic(instant){
+     if(!get("deep-auto").checked||world.hidden||!canLoadSnapshot()||request||instant-lastModel<5000)return;
+     if(snapshot?.age===targetAge())return;
+     // A failed remote request is retried at a bounded cadence, never every clock tick.
+     lastModel=instant;void loadWorld();
    }
    function go(direction){
      sequence=steps();
@@ -474,9 +524,7 @@
      if(instant-lastCommit>=250||position===0||position===DURATION){
        commitPosition();lastCommit=instant;
      }
-     if(get("deep-auto").checked&&canModel()&&!world.hidden&&!failed&&!request&&instant-lastModel>=5000){
-       lastModel=instant;void loadWorld();
-     }
+     requestAutomatic(instant);
      if(position===0||position===DURATION){stop();commitPosition();}
    }
    function startPlayback(dir){
@@ -491,9 +539,15 @@
      }
      direction=dir;playing=true;lastTime=now();lastCommit=-Infinity;lastModel=-Infinity;syncButtons();
      timer=setInterval(tick,100);
-     if(get("deep-auto").checked&&canModel()&&!world.hidden&&!failed&&!request){lastModel=lastTime;void loadWorld();}
+     requestAutomatic(lastTime);
    }
-   get("deep-start").onclick=()=>{stop();setDate(MAX_AGE+" years ago");panel.open=true;};
+   get("deep-start").onclick=()=>{
+     stop();setDate(MAX_AGE+" years ago");panel.open=true;syncView();
+     // Explicit Earth forms selection permits early loading before Play is pressed.
+     if(get("deep-auto").checked&&!world.hidden&&!request&&snapshot?.age!==targetAge()){
+       lastModel=now();void loadWorld();
+     }
+   };
    get("deep-back").onclick=()=>{pause();go(-1);};
    get("deep-forward").onclick=()=>{pause();go(1);};
    play.onclick=()=>startPlayback(1);
@@ -510,8 +564,8 @@
      if(Number.isFinite(next)&&next>0)speed=next;
      showClock();
    });
-   get("deep-load").onclick=()=>{pause();if(canModel()){if(viewControl.value==="local"||current.age<=Number(thresholdControl.value))viewControl.value="globe";panel.open=true;syncView();void loadWorld();}};
-   get("deep-auto").onchange=()=>{failed=false;if(!get("deep-auto").checked)clearWorld();};
+   get("deep-load").onclick=()=>{pause();if(canLoadSnapshot()){if(viewControl.value==="local"||current.age<=Number(thresholdControl.value))viewControl.value="globe";panel.open=true;syncView();void loadWorld({force:true});}};
+   get("deep-auto").onchange=()=>{if(!get("deep-auto").checked)cancelRequest();else{lastModel=-Infinity;if(playing)requestAutomatic(now());}updateModelText();};
    showClock();void readSaved();
    return {render(info){if(explorePoint)savedHouseDate=info;else render(info);},stop,closeExplorer,setStudy(s){
      const changed=study&&(study.id!==s.id||study.lat!==s.lat||study.lon!==s.lon);

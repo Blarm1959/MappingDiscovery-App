@@ -58,6 +58,7 @@
         <button id="explore-open" type="button" class="secondary">Explore Earth</button>
         <button id="explore-close" type="button" class="secondary" hidden>Return to local map</button>
       </div>
+      <p id="deep-view-status" class="deep-evidence" role="status"></p>
       <section id="earth-explorer" hidden aria-label="Independent world exploration">
         <h3 id="explore-heading"></h3>
         <p class="deep-note">Click or tap the map to explore a different point without changing your saved places. The scientific plate model receives rounded coordinates.</p>
@@ -77,6 +78,13 @@
           <div id="explore-map" aria-label="Modern world map for selecting a location"></div>
         </div>
       </section>
+      <div id="tectonic-map" hidden aria-label="Global plate reconstruction">
+        <p id="globe-caption"></p>
+        <canvas id="globe-canvas" tabindex="0" aria-label="Rotatable Earth globe. Drag or use arrow keys to rotate."></canvas>
+        <div class="globe-controls"><button id="globe-reset" class="secondary" type="button">Full Earth</button>
+          <label for="globe-zoom">Globe zoom</label><input id="globe-zoom" type="range" min="1" max="3" step="0.1" value="1">
+        </div>
+      </div>
       <div class="deep-controls">
         <button id="deep-start" type="button" class="secondary">Earth forms</button>
         <button id="deep-back" type="button" class="secondary">← Earlier</button>
@@ -100,9 +108,9 @@
       <p id="deep-evidence" class="deep-evidence"></p><p id="deep-summary"></p>
       <div class="deep-controls">
         <button id="deep-load" class="secondary" type="button" disabled>Load reconstruction</button>
-        <label><input id="deep-auto" type="checkbox" checked> Load scientific maps during playback</label>
+        <label><input id="deep-auto" type="checkbox" checked> Load scientific maps automatically</label>
       </div>
-      <p class="deep-note">The ×1 journey takes approximately one minute. The date clock advances continuously; map changes depend on available evidence and may briefly lag or be skipped at fast speeds. Earlier/Later still step between research milestones. Global reconstructions use CAO2024 (1.8 billion years to the present); the app uses it down to 100,000 years ago as a global plate model, not a reconstruction of ice or local terrain. Only a rounded regional coordinate is sent for the optional marker (whole degree for homes, tenth of a degree for an explicitly chosen world point). The modern house cannot be tracked precisely before it existed. Local maps below remain present-day or historical references.</p>
+      <p class="deep-note">The ×1 journey takes approximately one minute. The date clock advances continuously; the last successful reconstruction stays visible while new snapshots load or are unavailable. Snapshots may lag behind the clock; their actual ages are always shown. Earlier/Later still step between research milestones. Global reconstructions use CAO2024 (1.8 billion years to the present). The global view uses model snapshots down to 100,000 years ago. Outside that interval, a boundary snapshot is only a labelled reference. These model snapshots do not reconstruct ice or local terrain. Only a rounded regional coordinate is sent for the optional marker (whole degree for homes, tenth of a degree for an explicitly chosen world point). The modern house cannot be tracked precisely before it existed. Local maps below remain present-day or historical references.</p>
       <p id="tectonic-status" role="status"></p>
       <div class="deep-controls"><label for="deep-view">View</label><select id="deep-view">
         <option value="auto" selected>Automatic · globe then local map</option>
@@ -110,12 +118,6 @@
       </select><label for="globe-transition">Switch to local view at</label><select id="globe-transition">
         <option value="300000" selected>300,000 years ago</option><option value="250000">250,000 years ago</option><option value="100000">100,000 years ago</option>
       </select></div>
-      <div id="tectonic-map" hidden aria-label="Global plate reconstruction">
-        <canvas id="globe-canvas" tabindex="0" aria-label="Rotatable Earth globe. Drag or use arrow keys to rotate."></canvas>
-        <div class="globe-controls"><button id="globe-reset" class="secondary" type="button">Full Earth</button>
-          <label for="globe-zoom">Globe zoom</label><input id="globe-zoom" type="range" min="1" max="3" step="0.1" value="1">
-        </div><p id="globe-caption"></p>
-      </div>
       <div id="deep-links" class="deep-links"><a href="https://www.youtube.com/watch?v=PA8r3FVw46c" target="_blank" rel="noopener noreferrer">EarthByte · 1.8 billion years of plate motion (play video)</a></div>
     </details>
     <div id="map" aria-label="Map showing selected study location"></div>
