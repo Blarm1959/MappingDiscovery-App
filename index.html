@@ -35,7 +35,7 @@
 </section>
 <div class="workspace">
   <section class="map-card" aria-label="Interactive study map">
-    <div class="map-toolbar"><div><h2>Landscape map</h2><p>Compare historical map editions with the modern landscape</p></div><div class="map-actions"><button id="fit-house" type="button" class="secondary">Zoom to place</button><button id="fit-study" type="button" class="secondary">Fit study area</button><button id="export-area" type="button" class="secondary">Export GeoJSON</button></div></div>
+    <div class="map-toolbar"><div><h2>Landscape map</h2><p>Compare historical map editions with the modern landscape</p></div><div class="map-actions"><button id="export-area" type="button" class="secondary">Export GeoJSON</button></div></div>
     <div class="historical-controls" aria-label="Historical map layers">
       <div class="history-field year-field"><label for="history-year">Year or age to investigate</label><div class="range-row"><input id="history-year" type="text" maxlength="64" placeholder="1854 or 100 ka" aria-describedby="year-status"><button id="year-apply" class="secondary" type="button">Show map</button></div></div>
       <div class="history-field map-date-field"><label for="map-date-found">Map date found</label><output id="map-date-found" aria-live="polite">—</output></div>
@@ -101,6 +101,20 @@
       <p class="deep-note">Playback at ×1 takes 48 seconds. The timeline starts at the approximate origin of Homo sapiens. Earlier and Later step through research milestones. A historical map is shown only where coverage exists; its actual date is displayed, including a warning when it is later than the requested date. Modern imagery and LiDAR show surviving landscape evidence, not a reconstruction of the ancient surface.</p>
       <div id="deep-links" class="deep-links"><a href="https://humanorigins.si.edu/evidence/human-fossils/species/homo-sapiens" target="_blank" rel="noopener noreferrer">Smithsonian · Homo sapiens</a></div>
     </details>
+    <div id="map-navigation" class="map-navigation" aria-label="Historical map navigation and zoom">
+      <div class="edition-navigation">
+        <div class="edition-step"><button id="map-earlier" class="secondary" type="button" disabled>← Earlier map</button><span id="map-earlier-date" class="step-date"></span></div>
+        <output id="map-current-edition" aria-live="polite">Present-day map</output>
+        <div class="edition-step"><button id="map-later" class="secondary" type="button" disabled>Later map →</button><span id="map-later-date" class="step-date"></span></div>
+      </div>
+      <div class="zoom-navigation">
+        <button id="map-zoom-out" class="secondary zoom-button" type="button" aria-label="Zoom out" disabled>−</button>
+        <input id="map-zoom" type="range" min="5" max="19" value="12" step="1" aria-label="Map zoom level" disabled>
+        <button id="map-zoom-in" class="secondary zoom-button" type="button" aria-label="Zoom in" disabled>+</button>
+        <output id="map-zoom-level" for="map-zoom">12</output>
+        <button id="fit-house" type="button" class="secondary">Zoom to place</button><button id="fit-study" type="button" class="secondary">Fit study area</button>
+      </div>
+    </div>
     <div id="map" aria-label="Map showing selected study location"></div>
     <details id="alignment-panel" class="alignment-panel"><summary>Align another historical map</summary>
       <p>Use an image you have permission to use. Select None for the historical map and zoom the modern map to the same place. Choose matching landmarks in the scan and modern map; the result is saved in this browser only.</p>

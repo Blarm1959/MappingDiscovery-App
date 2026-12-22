@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "project": "MappingDiscovery",
-  "version": "1.0.13",
-  "githubSource": "v1.0.13",
+  "version": "1.0.14",
+  "githubSource": "v1.0.14",
   "zipPrefix": "MappingDiscovery-",
   "port": 0,
   "packageChanges": false,

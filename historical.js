@@ -79,7 +79,7 @@
    const deepAPI=global.MappingDiscoveryDeepTime;
    const deep=deepAPI.initialise(L,document,fetcher,(raw,playback=false)=>{get("history-year").value=raw;chooseYear(playback);},(visible,exploring)=>{ 
      get("map").hidden=!visible;
-     for(const control of document.querySelectorAll(".map-toolbar,.historical-controls,.alignment-panel,.map-footer"))control.hidden=exploring;
+     for(const control of document.querySelectorAll(".map-toolbar,.historical-controls,.alignment-panel,.map-footer,.map-navigation"))control.hidden=exploring;
      if(visible)global.requestAnimationFrame(()=>map.invalidateSize({pan:false}));
    },onPlacesChanged);
    function requestedDate(){return deepAPI.parse(get("history-year").value);}
@@ -89,6 +89,7 @@
      box.textContent=item?item.label.split(" · ")[0]:"—";
      box.dataset.later=String(later);
      box.title=later?"Selected map is later than the requested time ("+requestedDate()?.label+").":"";
+     syncMapNavigation();
    }
    function createController(prefix,items,zIndex){
      const select=get(prefix+"-select"),slider=get(prefix+"-opacity"),output=get(prefix+"-opacity-output"),status=get(prefix+"-status");
@@ -163,6 +164,36 @@
      return {select,show,change,items};
    }
    const historic=createController("historical",Array.from(editions),3),landscape=createController("landscape",landscapeLayers,2);
+   // Use the available, chronologically sorted editions, not timeline milestones.
+   // Present is the final entry; it has no historical overlay.
+   function navigableEditions(){return historic.items.filter(x=>x.kind==="scan"||keyOK(apiKey));}
+   function neighbours(){
+     const available=navigableEditions(),index=available.findIndex(x=>x.id===historic.select.value);
+     return {current:index<0?null:available[index],earlier:index<0?available.at(-1):available[index-1],later:index<0?undefined:(available[index+1]??null)};
+   }
+   function editionDate(item){return item===null?"Present":item?.label.split(" · ")[0]||"";}
+   function syncMapNavigation(){
+     const {current,earlier,later}=neighbours();
+     get("map-current-edition").textContent=current?.label||"Present-day map";
+     for(const [id,item] of [["map-earlier",earlier],["map-later",later]]){
+       const button=get(id);button.disabled=item===undefined;
+       get(id+"-date").textContent=editionDate(item);
+       button.title=item===undefined?"":item===null?"Present-day map":item.label;
+     }
+   }
+   function stepMap(direction){
+     const target=neighbours()[direction];if(target===undefined)return;
+     deep.stop();
+     get("history-year").value=target===null?"present":String(target.year);
+     deep.render(requestedDate());
+     rebuild();
+     // Keep the exact edition even when two editions have the same date.
+     historic.select.value=target?.id||"";
+     void historic.change();
+     get("year-status").textContent=target?"Map navigation · selected "+target.label+".":"Present-day landscape. Historical maps remain available in the dropdown.";
+   }
+   get("map-earlier").onclick=()=>stepMap("earlier");
+   get("map-later").onclick=()=>stepMap("later");
    function rebuild(){
      const old=historic.select.value;const local=currentStudy?scans.filter(s=>archive.covers(s,currentStudy.lat,currentStudy.lon,L)):[];
      const britain=!currentStudy||currentStudy.lat>=49&&currentStudy.lat<=61&&currentStudy.lon>=-9&&currentStudy.lon<=3;
@@ -170,6 +201,7 @@
      historic.select.replaceChildren();const none=document.createElement("option");none.value="";none.textContent="None – no historical map";historic.select.append(none);
      const year=requestedYear();for(const s of historic.items){const o=document.createElement("option");o.value=s.id;o.textContent=s.label+(year&&s.year>year?" (later)":"");o.disabled=s.kind!=="scan"&&!keyOK(apiKey);historic.select.append(o);}
      historic.select.disabled=false;historic.select.value=historic.items.some(s=>s.id===old)?old:"";
+     syncMapNavigation();
    }
    function chooseYear(playback=false){
      const raw=get("history-year").value,info=requestedDate(),year=info?.year??null,status=get("year-status");

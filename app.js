@@ -191,6 +191,16 @@ function refreshStudy(fit=false){
 function initialiseMap(){
  if(!window.L){el("map-message").hidden=false;el("map-message").textContent="Map library could not load. Study settings and source catalogue remain available.";return;}
  map=L.map("map",{minZoom:5,maxZoom:19,zoomAnimation:false,worldCopyJump:true,zoomControl:true,attributionControl:true}).setView([current().lat,current().lon],12);
+ const zoomSlider=el("map-zoom"),zoomOut=el("map-zoom-out"),zoomIn=el("map-zoom-in");
+ zoomSlider.min=map.getMinZoom();zoomSlider.max=map.getMaxZoom();zoomSlider.disabled=false;
+ function syncZoom(){
+   const z=map.getZoom();zoomSlider.value=z;el("map-zoom-level").textContent=z;
+   zoomOut.disabled=z<=map.getMinZoom();zoomIn.disabled=z>=map.getMaxZoom();
+ }
+ map.on("zoomend",syncZoom);syncZoom();
+ zoomSlider.addEventListener("input",()=>map.setZoom(Number(zoomSlider.value)));
+ zoomOut.addEventListener("click",()=>map.zoomOut());
+ zoomIn.addEventListener("click",()=>map.zoomIn());
  basemap=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,zIndex:1,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Report a map issue</a>'});
  let tileFailures=0;
  basemap.on("tileerror",()=>{tileFailures++;if(tileFailures>=3){el("map-message").hidden=false;el("map-message").textContent="Modern map tiles could not load. Check internet access and the map service. The study boundary is still available.";}});
